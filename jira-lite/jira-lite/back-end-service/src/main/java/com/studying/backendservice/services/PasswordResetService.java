@@ -7,11 +7,13 @@ import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class PasswordResetService {
 
@@ -41,7 +43,7 @@ public class PasswordResetService {
 
     tokenRepo.save(resetToken);
 
-    System.out.println("Token created: " + token + " for user: " + user.getEmail());
+    log.info("Token created: {} for user: {}", token, user.getEmail());
 
     return token;
   }

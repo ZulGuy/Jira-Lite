@@ -2,6 +2,8 @@ package com.studying.backendservice.filters;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.services.JwtService;
+import com.studying.backendservice.services.SchemaService;
+import com.studying.backendservice.utils.TennantUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -26,10 +28,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final JwtService jwtService;
   private final UserDetailsService userDetailsService;
 
+  private final TennantUtils tennantUtils;
+
   @Autowired
-  public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+  public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, TennantUtils tennantUtils) {
     this.jwtService = jwtService;
     this.userDetailsService = userDetailsService;
+    this.tennantUtils = tennantUtils;
   }
 
   @Override
@@ -40,7 +45,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       final String username;
 
       if (jwt == null) {
-        TenantContext.setTenantId(request.getHeader("X-Tenant-Id"));
+        String requestedTenant = request.getHeader("X-Tenant-Id");
+        if (requestedTenant != null) {
+          tennantUtils.setTenant(requestedTenant);
+        } else {
+          TenantContext.setTenantId("public");
+        }
         filterChain.doFilter(request, response);
         return;
       }
@@ -55,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       String tenant = jwtService.extractAllClaims(jwt).get("tennantId", String.class);
 
       if (tenant != null) {
-        setTenant(tenant);
+        tennantUtils.setTenant(tenant);
       } else {
         TenantContext.setTenantId("public");
       }
@@ -92,24 +102,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       }
     }
     return null;
-  }
-
-  @Autowired
-  private JdbcTemplate jdbcTemplate;
-
-  public List<String> getAllTenantSchemas() {
-    String sql = "SELECT schema_name FROM information_schema.schemata";
-    return jdbcTemplate.queryForList(sql, String.class);
-  }
-
-  private void setTenant(String tenant) {
-    for (String schema : getAllTenantSchemas()) {
-      if (tenant.equals(schema) && !(tenant.equals("pg_catalog")
-          || tenant.equals("information_schema") || tenant.equals("pg_toast"))) {
-        TenantContext.setTenantId(tenant);
-        return;
-      }
-    }
-    TenantContext.setTenantId("public");
   }
 }

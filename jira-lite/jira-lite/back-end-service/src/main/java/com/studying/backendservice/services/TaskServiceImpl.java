@@ -12,10 +12,12 @@ import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import com.studying.backendservice.utils.Status;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class TaskServiceImpl implements TaskService {
 
@@ -105,7 +107,7 @@ public class TaskServiceImpl implements TaskService {
     }
     existing.setInitiator(initiator);
 
-    System.out.println("Updating task " + task.getId() + " with status: " + task.getStatus());
+    log.info("Updating task {} with status: {}", task.getId(), task.getStatus());
 
     return toDTO(taskRepository.save(existing));
   }

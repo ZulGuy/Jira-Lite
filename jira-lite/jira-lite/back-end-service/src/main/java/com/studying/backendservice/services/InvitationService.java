@@ -7,11 +7,13 @@ import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class InvitationService {
 
@@ -105,7 +107,7 @@ public class InvitationService {
       helper.setText(htmlContent, true);
       mailSender.send(message);
     } catch (Exception e) {
-      System.out.println("Помилка при надсиланні запрошення: " + e);
+      log.info("Помилка при надсиланні запрошення: {}", e.getMessage());
     }
   }
 }

@@ -28,5 +28,10 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.badRequest().body(ex.getStackTrace());
   }
 
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<Object> handleOtherExceptions(Exception ex, WebRequest request) {
+    return ResponseEntity.internalServerError().body(ex.getStackTrace());
+  }
+
 
 }

@@ -14,9 +14,9 @@ import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.services.JwtService;
-import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.Role;
+import com.studying.backendservice.utils.TennantUtils;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,15 +45,13 @@ public class AuthControllerTests {
   @Mock
   PasswordEncoder passwordEncoder;
   @Mock
-  JdbcTemplate jdbcTemplate;
-  @Mock
-  SchemaService schemaService;
+  TennantUtils tennantUtils;
   MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
     AuthController controller = new AuthController(authenticationManager, jwtService,
-        userService, passwordEncoder, jdbcTemplate, schemaService);
+        userService, passwordEncoder, tennantUtils);
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
         .setControllerAdvice(new CommonExceptionHandler())

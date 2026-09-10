@@ -9,7 +9,9 @@ import com.studying.backendservice.services.JwtService;
 import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.Role;
+import com.studying.backendservice.utils.TennantUtils;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,34 +42,32 @@ public class AuthController {
   private final JwtService jwtService;
   private final UserService userService;
   private final PasswordEncoder passwordEncoder;
-  private final JdbcTemplate jdbcTemplate;
-  private final SchemaService schemaService;
+  private final TennantUtils tennantUtils;
 
   @Autowired
   public AuthController(
       AuthenticationManager authenticationManager, JwtService jwtService,
       UserService userService, PasswordEncoder passwordEncoder,
-      JdbcTemplate jdbcTemplate, SchemaService schemaService) {
+      TennantUtils tennantUtils) {
     this.authenticationManager = authenticationManager;
     this.jwtService = jwtService;
     this.userService = userService;
     this.passwordEncoder = passwordEncoder;
-    this.jdbcTemplate = jdbcTemplate;
-    this.schemaService = schemaService;
+    this.tennantUtils = tennantUtils;
   }
 
   @PostMapping(value = "/login",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
-    setTenant("public");
+    tennantUtils.setTenant("public");
     String tenant;
     try {
        tenant = userService.searchUsers(request.getEmail()).get(0).getTennant();
     } catch (IndexOutOfBoundsException e) {
       throw new EntityNotFoundException(e);
     }
-    setTenant(tenant);
+    tennantUtils.setTenant(tenant);
     log.info("request login {}", request.getEmail());
     log.info("TenantContext: {}", TenantContext.getTenantId());
     Authentication authentication = authenticationManager.authenticate(
@@ -109,7 +109,7 @@ public class AuthController {
 
   @PostMapping("/register")
   public ResponseEntity<String> register(@RequestBody AuthRequest request) {
-    setTenant("public");
+    tennantUtils.setTenant("public");
 
     if (!userService.searchUsers(request.getEmail()).isEmpty()) {
       return ResponseEntity.badRequest().body("Username already exists");
@@ -136,21 +136,16 @@ public class AuthController {
         return ResponseEntity.badRequest().body("User is not in any tennant");
       }
       claimsMap.put("tennantId", dto.getTennant());
-      setTenant(dto.getTennant());
-      String token = jwtService.generateToken(claimsMap, user);
-      ResponseCookie jwtCookie = ResponseCookie.from("jwt", token)
-          .httpOnly(true)
-          .secure(false)
-          .path("/")
-          .maxAge(24 * 60 * 60)
-          .sameSite("Lax")
-          .build();
-      return ResponseEntity.ok()
-          .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-          .body("Tenant switched to " + TenantContext.getTenantId());
+      tennantUtils.setTenant(dto.getTennant());
+      return getStringResponseEntity(claimsMap, user);
     }
     claimsMap.put("tennantId", "public");
-    setTenant("public");
+    tennantUtils.setTenant("public");
+    return getStringResponseEntity(claimsMap, user);
+  }
+
+  @NotNull
+  private ResponseEntity<String> getStringResponseEntity(Map<String, Object> claimsMap, User user) {
     String token = jwtService.generateToken(claimsMap, user);
     ResponseCookie jwtCookie = ResponseCookie.from("jwt", token)
         .httpOnly(true)
@@ -162,16 +157,5 @@ public class AuthController {
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
         .body("Tenant switched to " + TenantContext.getTenantId());
-  }
-
-  private void setTenant(String tenant) {
-    for (String schema : schemaService.getSchemas()) {
-      if (tenant.equals(schema) && !(tenant.equals("pg_catalog")
-          || tenant.equals("information_schema") || tenant.equals("pg_toast"))) {
-        TenantContext.setTenantId(tenant);
-        return;
-      }
-    }
-    TenantContext.setTenantId("public");
   }
 }

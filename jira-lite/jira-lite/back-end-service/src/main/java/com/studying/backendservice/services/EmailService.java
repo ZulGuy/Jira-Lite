@@ -4,12 +4,14 @@ import com.studying.backendservice.dto.CommentDTO;
 import com.studying.backendservice.dto.TaskDTO;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class EmailService {
 
@@ -60,7 +62,7 @@ public class EmailService {
 
       mailSender.send(message);
     } catch (MessagingException e) {
-      System.out.println("Помилка при надсиланні листа: " + e);
+      log.info("Помилка при надсиланні листа: {}", e.getMessage());
     }
   }
 }
