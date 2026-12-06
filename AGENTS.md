@@ -14,7 +14,8 @@ Rule for the main agent: before reporting any task as done, run the `reviewer` s
 - The reviewer's approval does not replace running `./mvnw verify`.
 
 ## Layout
-Everything lives under `jira-lite/jira-lite/` (the nesting is a known wart, do not "fix" it unless asked):
+The repository root is the project root:
+- `.github/workflows/`: CI (backend Maven build)
 - `back-end-service/`: Spring Boot app (package `com.studying.backendservice`)
 - `front-end-service/`: Angular 19 app, served by nginx in Docker
 - `monitoring/`: Prometheus scrape config and Grafana provisioning
@@ -30,12 +31,12 @@ Everything lives under `jira-lite/jira-lite/` (the nesting is a known wart, do n
 - Frontend: Angular 19, RxJS, Bootstrap/Bulma, Karma + Jasmine
 
 ## Commands
-Run backend commands from `jira-lite/jira-lite/back-end-service`:
+Run backend commands from `back-end-service` (on Windows PowerShell use `.\mvnw.cmd` instead of `./mvnw`):
 - Build and test: `./mvnw verify` (needs Docker running for Testcontainers)
 - One test class: `./mvnw -q test -Dtest=ClassName`
 - Run locally: `./mvnw spring-boot:run` (needs the env vars listed below)
 
-Run from `jira-lite/jira-lite`:
+Run from the repository root:
 - Full stack: `docker compose up -d --build` (needs `environment.env`, which is git-ignored)
 - Ports: backend 8080, frontend 80, PostgreSQL 5432 (db `jira_lite`), VictoriaMetrics 8428, Grafana 3000
 
@@ -84,7 +85,7 @@ The word is spelled `Tennant` (double n) in classes, tables and schema names (`T
 5. If something is not visible in the code, say "not verified" and ask. Do not guess.
 
 ## Git
-- `target/` and `.idea/` are ignored by the root `.gitignore` (`D:\Repository\Jira-Lite\.gitignore`, two levels above this folder). Never stage them or force-add them. Do not use `git add -A` or `git add .`. Stage explicit file paths only.
+- `target/` and `.idea/` are ignored by the root `.gitignore`. Never stage them or force-add them. Do not use `git add -A` or `git add .`. Stage explicit file paths only.
 - Do not run `git push`, `reset --hard`, `rebase` or `--force`. I do that myself.
 - Commit only when I ask. One change per commit, short English message in the imperative mood.
 - Do not touch files unrelated to the task. Report other problems separately.
