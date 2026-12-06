@@ -2,3 +2,4 @@ jira-lite.zip
 environment.env
 target/                                                                                                                                                                                                                                                     
 .idea/
+**/.claude/settings.local.json
