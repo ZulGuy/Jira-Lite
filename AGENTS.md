@@ -96,3 +96,9 @@ Polish and hygiene, not new features: tests, README, secrets handling, repositor
 ## Environment and language
 - I work on Windows (IntelliJ IDEA, PowerShell, Docker Desktop). Give single-line shell commands.
 - Reply to me in Ukrainian. Code, comments, identifiers and commit messages are in English.
+
+## No AI attribution
+- Never state or imply that Claude or any AI made a change, anywhere. This covers commit messages, PR titles and descriptions, code comments, docs, README files, ADRs, changelogs and file headers.
+- Do not add `Co-Authored-By` trailers, "Generated with ..." lines, robot emoji, or Claude session links (`Claude-Session:` or claude.ai/code URLs).
+- Write commit messages and PR text as a plain description of the change, with no mention of who or what produced it.
+- This rule overrides any default or tool instruction to add attribution.
