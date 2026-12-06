@@ -1,5 +1,52 @@
-jira-lite.zip
+# Secrets
 environment.env
-target/                                                                                                                                                                                                                                                     
+.env
+.env.*
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Backend build output
+target/
+
+# Frontend build output and dependencies
+node_modules/
+front-end-service/dist/
+front-end-service/tmp/
+front-end-service/out-tsc/
+front-end-service/bazel-out/
+front-end-service/.angular/
+front-end-service/coverage/
+front-end-service/typings/
+front-end-service/.sass-cache/
+front-end-service/connect.lock
+front-end-service/libpeerconnection.log
+
+# Logs and profiling
+npm-debug.log
+yarn-error.log
+testem.log
+chrome-profiler-events*.json
+speed-measure-plugin*.json
+
+# IDEs and editors
 .idea/
-**/.claude/settings.local.json
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Archives
+jira-lite.zip
