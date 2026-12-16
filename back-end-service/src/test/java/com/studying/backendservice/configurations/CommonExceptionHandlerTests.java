@@ -1,0 +1,52 @@
+package com.studying.backendservice.configurations;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import jakarta.persistence.EntityNotFoundException;
+import java.nio.file.AccessDeniedException;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
+
+class CommonExceptionHandlerTests {
+
+  private final CommonExceptionHandler handler = new CommonExceptionHandler();
+
+  @Test
+  void notFoundReturnsMessageOnly() {
+    ResponseEntity<Object> response =
+        handler.handleEntityNotFoundException(new EntityNotFoundException("Task not found"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(404);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Task not found"));
+  }
+
+  @Test
+  void badRequestReturnsMessageOnly() {
+    ResponseEntity<Object> response =
+        handler.handleIllegalArgumentException(
+            new IllegalArgumentException("Невалідний токен"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(400);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Невалідний токен"));
+  }
+
+  @Test
+  void accessDeniedReturnsMessageOnly() {
+    ResponseEntity<Object> response =
+        handler.handleAccessDeniedException(new AccessDeniedException("no access"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(403);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "no access"));
+  }
+
+  @Test
+  void unexpectedErrorHidesInternalDetails() {
+    ResponseEntity<Object> response =
+        handler.handleOtherExceptions(
+            new IllegalStateException("jdbc:postgresql://db/jira_lite password rejected"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(500);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Internal server error"));
+  }
+}

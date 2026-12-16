@@ -2,25 +2,28 @@ package com.studying.backendservice.configurations;
 
 import jakarta.persistence.EntityNotFoundException;
 import java.nio.file.AccessDeniedException;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+@Slf4j
 @RequiredArgsConstructor
 @RestControllerAdvice
 public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(EntityNotFoundException.class)
   public ResponseEntity<Object> handleEntityNotFoundException(Exception ex, WebRequest request) {
-    return ResponseEntity.status(404).body(ex.getStackTrace());
+    return ResponseEntity.status(404).body(message(ex));
   }
 
   @ExceptionHandler(AccessDeniedException.class)
   public ResponseEntity<Object> handleAccessDeniedException(Exception ex, WebRequest request) {
-    return ResponseEntity.status(403).body(ex.getStackTrace());
+    return ResponseEntity.status(403).body(message(ex));
   }
 
   // Thrown by @PreAuthorize; without this handler the catch-all below turns a denial into a 500.
@@ -31,11 +34,16 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity<Object> handleIllegalArgumentException(Exception ex, WebRequest request) {
-    return ResponseEntity.badRequest().body(ex.getStackTrace());
+    return ResponseEntity.badRequest().body(message(ex));
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Object> handleOtherExceptions(Exception ex, WebRequest request) {
-    return ResponseEntity.internalServerError().body(ex.getStackTrace());
+    log.error("Unhandled exception", ex);
+    return ResponseEntity.internalServerError().body(Map.of("message", "Internal server error"));
+  }
+
+  private static Map<String, String> message(Exception ex) {
+    return Map.of("message", String.valueOf(ex.getMessage()));
   }
 }
