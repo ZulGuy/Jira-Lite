@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
 import { errorInterceptor } from './error.interceptor';
 import { credentialsInterceptor } from './credentials.interceptor';
 import { errorMessage, SKIP_ERROR_TOAST, userMessage } from './http-error';
@@ -10,14 +11,17 @@ describe('errorInterceptor', () => {
   let http: HttpClient;
   let httpMock: HttpTestingController;
   let notifications: jasmine.SpyObj<NotificationService>;
+  let router: { url: string; navigate: jasmine.Spy };
 
   beforeEach(() => {
     notifications = jasmine.createSpyObj('NotificationService', ['error']);
+    router = { url: '/home', navigate: jasmine.createSpy('navigate') };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([credentialsInterceptor, errorInterceptor])),
         provideHttpClientTesting(),
-        { provide: NotificationService, useValue: notifications }
+        { provide: NotificationService, useValue: notifications },
+        { provide: Router, useValue: router }
       ]
     });
     http = TestBed.inject(HttpClient);
@@ -73,6 +77,25 @@ describe('errorInterceptor', () => {
     expect(req.request.withCredentials).toBeTrue();
     req.flush(null, { status: 500, statusText: 'err' });
     expect(notifications.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('redirects to /login on 401 from an application page', () => {
+    failWith(401);
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/login']);
+  });
+
+  it('does not redirect on 401 when already on a public page', () => {
+    router.url = '/login';
+    failWith(401);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not redirect for other statuses or for requests that opt out', () => {
+    failWith(403);
+    failWith(500);
+    http.get('/api/x', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) }).subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/x').flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('does not show anything for successful responses', () => {

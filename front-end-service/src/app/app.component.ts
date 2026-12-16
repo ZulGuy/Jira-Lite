@@ -3,8 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TopbarComponent } from './components/topbar/topbar.component';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
-
-const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/register-invite'];
+import { isAuthRoute } from './auth-routes';
 
 @Component({
   standalone: true,
@@ -21,7 +20,7 @@ export class AppComponent {
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
       .subscribe((e: NavigationEnd) => {
-        this.showTopbar = !AUTH_ROUTES.some(r => e.urlAfterRedirects.startsWith(r));
+        this.showTopbar = !isAuthRoute(e.urlAfterRedirects);
       });
   }
 }
