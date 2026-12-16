@@ -39,8 +39,8 @@ public class TennantController {
   @PostMapping
   public ResponseEntity<TennantDTO> createTennant(@RequestParam String name) {
     try {
-      TennantDTO tennantDTO = tennantService.createTennant(name,
-          userService.getCurrentUser().getId());
+      TennantDTO tennantDTO =
+          tennantService.createTennant(name, userService.getCurrentUser().getId());
       return new ResponseEntity<>(tennantDTO, HttpStatus.CREATED);
     } catch (AccessDeniedException e) {
       return new ResponseEntity<>(HttpStatus.FORBIDDEN);
@@ -52,10 +52,10 @@ public class TennantController {
     return new ResponseEntity<>(tennantService.getTennantByName(name), HttpStatus.OK);
   }
 
+  @PreAuthorize("@securityService.canDeleteTennant(#id, principal)")
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteTennant(@PathVariable int id) {
     tennantService.deleteTennant(id);
     return new ResponseEntity<>(HttpStatus.OK);
   }
-
 }

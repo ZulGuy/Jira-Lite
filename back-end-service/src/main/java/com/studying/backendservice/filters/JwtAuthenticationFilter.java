@@ -2,7 +2,6 @@ package com.studying.backendservice.filters;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.services.JwtService;
-import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.utils.TennantUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,10 +9,9 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,15 +29,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final TennantUtils tennantUtils;
 
   @Autowired
-  public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, TennantUtils tennantUtils) {
+  public JwtAuthenticationFilter(
+      JwtService jwtService, UserDetailsService userDetailsService, TennantUtils tennantUtils) {
     this.jwtService = jwtService;
     this.userDetailsService = userDetailsService;
     this.tennantUtils = tennantUtils;
   }
 
   @Override
-  protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-      FilterChain filterChain) throws ServletException, IOException {
+  protected void doFilterInternal(
+      HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+      throws ServletException, IOException {
     try {
       final String jwt = getJwtFromCookie(request);
       final String username;
@@ -66,6 +66,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
       if (tenant != null) {
         tennantUtils.setTenant(tenant);
+        // setTenant falls back to "public" for a schema that no longer exists. A token for such a
+        // tenant must not authenticate the same username there.
+        if (!tenant.equals(TenantContext.getTenantId())) {
+          filterChain.doFilter(request, response);
+          return;
+        }
       } else {
         TenantContext.setTenantId("public");
       }
@@ -74,9 +80,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
           UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
+          // A JWT request never checks a password, so the principal must not keep the hash.
+          if (userDetails instanceof CredentialsContainer container) {
+            container.eraseCredentials();
+          }
+
           if (jwtService.isTokenValid(jwt, userDetails)) {
             UsernamePasswordAuthenticationToken authToken =
-                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                new UsernamePasswordAuthenticationToken(
+                    userDetails, null, userDetails.getAuthorities());
 
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authToken);

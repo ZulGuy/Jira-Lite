@@ -6,14 +6,11 @@ import com.studying.backendservice.dto.AuthResponse;
 import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.services.JwtService;
-import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.UserService;
-import com.studying.backendservice.utils.Role;
 import com.studying.backendservice.utils.TennantUtils;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +18,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,51 +36,51 @@ public class AuthController {
   private final AuthenticationManager authenticationManager;
   private final JwtService jwtService;
   private final UserService userService;
-  private final PasswordEncoder passwordEncoder;
   private final TennantUtils tennantUtils;
 
   @Autowired
   public AuthController(
-      AuthenticationManager authenticationManager, JwtService jwtService,
-      UserService userService, PasswordEncoder passwordEncoder,
+      AuthenticationManager authenticationManager,
+      JwtService jwtService,
+      UserService userService,
       TennantUtils tennantUtils) {
     this.authenticationManager = authenticationManager;
     this.jwtService = jwtService;
     this.userService = userService;
-    this.passwordEncoder = passwordEncoder;
     this.tennantUtils = tennantUtils;
   }
 
-  @PostMapping(value = "/login",
+  @PostMapping(
+      value = "/login",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
     tennantUtils.setTenant("public");
-    String tenant;
-    try {
-       tenant = userService.searchUsers(request.getEmail()).get(0).getTennant();
-    } catch (IndexOutOfBoundsException e) {
-      throw new EntityNotFoundException(e);
-    }
+    String tenant =
+        userService
+            .findByUsername(request.getEmail())
+            .orElseThrow(() -> new EntityNotFoundException("User not found"))
+            .getTennant();
     tennantUtils.setTenant(tenant);
     log.info("request login {}", request.getEmail());
     log.info("TenantContext: {}", TenantContext.getTenantId());
-    Authentication authentication = authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-    );
+    Authentication authentication =
+        authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
     log.info("request login {}", request.getEmail());
     var user = (User) authentication.getPrincipal();
     Map<String, Object> claims = new HashMap<>();
     claims.put("tennantId", user.getTenant());
     claims.put("role", user.getAuthorities());
     String token = jwtService.generateToken(claims, user);
-    ResponseCookie jwtCookie = ResponseCookie.from("jwt", token)
-        .httpOnly(true)
-        .secure(false)
-        .path("/")
-        .maxAge(24 * 60 * 60)
-        .sameSite("Lax")
-        .build();
+    ResponseCookie jwtCookie =
+        ResponseCookie.from("jwt", token)
+            .httpOnly(true)
+            .secure(false)
+            .path("/")
+            .maxAge(24 * 60 * 60)
+            .sameSite("Lax")
+            .build();
 
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
@@ -94,13 +89,14 @@ public class AuthController {
 
   @PostMapping("/logout")
   public ResponseEntity<?> logout() {
-    ResponseCookie deleteCookie = ResponseCookie.from("jwt", "")
-        .httpOnly(true)
-        .secure(false)
-        .path("/")
-        .maxAge(0)
-        .sameSite("Lax")
-        .build();
+    ResponseCookie deleteCookie =
+        ResponseCookie.from("jwt", "")
+            .httpOnly(true)
+            .secure(false)
+            .path("/")
+            .maxAge(0)
+            .sameSite("Lax")
+            .build();
 
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, deleteCookie.toString())
@@ -111,16 +107,11 @@ public class AuthController {
   public ResponseEntity<String> register(@RequestBody AuthRequest request) {
     tennantUtils.setTenant("public");
 
-    if (!userService.searchUsers(request.getEmail()).isEmpty()) {
+    if (userService.findByUsername(request.getEmail()).isPresent()) {
       return ResponseEntity.badRequest().body("Username already exists");
     }
 
-    User newUser = new User(request.getEmail(), passwordEncoder.encode(request.getPassword()),
-        request.getEmail(), "public", Role.ROLE_USER);
-    newUser.setEnabled(true);
-    UserDTO dto = userService.toDto(newUser);
-
-    userService.save(dto);
+    userService.register(request.getEmail(), request.getEmail(), request.getPassword(), "public");
     return ResponseEntity.ok("User registered successfully");
   }
 
@@ -131,7 +122,10 @@ public class AuthController {
     claimsMap.put("role", user.getAuthorities());
 
     if (TenantContext.getTenantId().equals("public")) {
-      UserDTO dto = userService.searchUsers(userService.getCurrentUser().getEmail()).get(0);
+      UserDTO dto =
+          userService
+              .findByUsername(user.getUsername())
+              .orElseThrow(() -> new EntityNotFoundException("User not found"));
       if (dto.getTennant().equals("public")) {
         return ResponseEntity.badRequest().body("User is not in any tennant");
       }
@@ -147,13 +141,14 @@ public class AuthController {
   @NotNull
   private ResponseEntity<String> getStringResponseEntity(Map<String, Object> claimsMap, User user) {
     String token = jwtService.generateToken(claimsMap, user);
-    ResponseCookie jwtCookie = ResponseCookie.from("jwt", token)
-        .httpOnly(true)
-        .secure(false)
-        .path("/")
-        .maxAge(24 * 60 * 60)
-        .sameSite("Lax")
-        .build();
+    ResponseCookie jwtCookie =
+        ResponseCookie.from("jwt", token)
+            .httpOnly(true)
+            .secure(false)
+            .path("/")
+            .maxAge(24 * 60 * 60)
+            .sameSite("Lax")
+            .build();
     return ResponseEntity.ok()
         .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
         .body("Tenant switched to " + TenantContext.getTenantId());

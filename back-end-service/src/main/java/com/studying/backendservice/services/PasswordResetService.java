@@ -1,6 +1,7 @@
 package com.studying.backendservice.services;
 
 import com.studying.backendservice.entities.tenantentities.PasswordResetToken;
+import com.studying.backendservice.entities.userentity.PasswordHash;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.tenantrepos.PasswordResetTokenRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
@@ -28,8 +29,10 @@ public class PasswordResetService {
 
   @Transactional
   public String createResetToken(String email) {
-    User user = userRepo.findByEmail(email)
-        .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    User user =
+        userRepo
+            .findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
     tokenRepo.deleteByUser(user);
 
@@ -43,32 +46,33 @@ public class PasswordResetService {
 
     tokenRepo.save(resetToken);
 
-    log.info("Token created: {} for user: {}", token, user.getEmail());
+    log.info("Password reset token created for user {}", user.getId());
 
     return token;
   }
 
-
   public boolean isValidToken(String token) {
-    return tokenRepo.findByToken(token)
+    return tokenRepo
+        .findByToken(token)
         .filter(t -> t.getExpiryDate().isAfter(LocalDateTime.now()))
         .isPresent();
   }
 
   @Transactional
   public void resetPassword(String token, String newPassword) {
-    PasswordResetToken resetToken = tokenRepo.findByToken(token)
-        .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+    PasswordResetToken resetToken =
+        tokenRepo
+            .findByToken(token)
+            .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
 
     if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
       throw new IllegalArgumentException("Token expired");
     }
 
     User user = resetToken.getUser();
-    user.setPassword(new BCryptPasswordEncoder().encode(newPassword));
+    user.setPassword(PasswordHash.encode(newPassword, new BCryptPasswordEncoder()));
     userRepo.save(user);
 
     tokenRepo.delete(resetToken);
   }
 }
-

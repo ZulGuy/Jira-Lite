@@ -23,6 +23,12 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.status(403).body(ex.getStackTrace());
   }
 
+  // Thrown by @PreAuthorize; without this handler the catch-all below turns a denial into a 500.
+  @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+  public ResponseEntity<Object> handleAuthorizationDenied() {
+    return ResponseEntity.status(403).build();
+  }
+
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity<Object> handleIllegalArgumentException(Exception ex, WebRequest request) {
     return ResponseEntity.badRequest().body(ex.getStackTrace());
@@ -32,6 +38,4 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<Object> handleOtherExceptions(Exception ex, WebRequest request) {
     return ResponseEntity.internalServerError().body(ex.getStackTrace());
   }
-
-
 }

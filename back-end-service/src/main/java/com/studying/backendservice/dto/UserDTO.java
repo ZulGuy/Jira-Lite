@@ -9,18 +9,15 @@ public class UserDTO {
   private String email;
   private boolean active;
   private Role role;
-  private String password;
 
   private String tennant;
 
-  public UserDTO(int id, String name, String email, boolean active, Role role, String password,
-      String tennant) {
+  public UserDTO(int id, String name, String email, boolean active, Role role, String tennant) {
     this.id = id;
     this.name = name;
     this.email = email;
     this.active = active;
     this.role = role;
-    this.password = password;
     this.tennant = tennant;
   }
 
@@ -39,6 +36,7 @@ public class UserDTO {
   public void setEmail(String email) {
     this.email = email;
   }
+
   public boolean isActive() {
     return active;
   }
@@ -53,10 +51,6 @@ public class UserDTO {
 
   public void setRole(Role role) {
     this.role = role;
-  }
-
-  public String getPassword() {
-    return password;
   }
 
   public String getTennant() {

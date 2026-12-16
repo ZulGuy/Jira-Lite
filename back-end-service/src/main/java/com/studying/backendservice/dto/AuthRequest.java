@@ -9,11 +9,11 @@ public class AuthRequest implements Serializable {
   @JsonProperty("email")
   @Email
   private String email;
-  @JsonProperty("password")
+
+  @JsonProperty(value = "password", access = JsonProperty.Access.WRITE_ONLY)
   private String password;
 
-  public AuthRequest() {
-  }
+  public AuthRequest() {}
 
   public String getPassword() {
     return password;

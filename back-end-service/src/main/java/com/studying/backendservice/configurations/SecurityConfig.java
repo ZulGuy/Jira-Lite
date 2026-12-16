@@ -2,7 +2,6 @@ package com.studying.backendservice.configurations;
 
 import com.studying.backendservice.filters.JwtAuthenticationFilter;
 import com.studying.backendservice.services.JwtService;
-import com.studying.backendservice.services.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,8 +29,10 @@ public class SecurityConfig {
   private final JwtService jwtService;
 
   @Autowired
-  public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter,
-      UserDetailsService userDetailsService, JwtService jwtService) {
+  public SecurityConfig(
+      JwtAuthenticationFilter jwtAuthFilter,
+      UserDetailsService userDetailsService,
+      JwtService jwtService) {
     this.jwtAuthFilter = jwtAuthFilter;
     this.userDetailsService = userDetailsService;
     this.jwtService = jwtService;
@@ -39,32 +40,38 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http
-        .cors(Customizer.withDefaults())
+    return http.cors(Customizer.withDefaults())
         .csrf(AbstractHttpConfigurer::disable)
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/login", "/api/auth/login", "/api/auth/logout", "/api/auth/register",
-                "/api/auth/reset-password", "/api/auth/forgot-password", "/actuator/health",
-                "/actuator/prometheus").permitAll()
-            .anyRequest().authenticated()
-        )
-        .sessionManagement(session -> session
-            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        )
+        .authorizeHttpRequests(
+            auth ->
+                auth.requestMatchers(
+                        "/login",
+                        "/api/auth/login",
+                        "/api/auth/logout",
+                        "/api/auth/register",
+                        "/api/auth/reset-password",
+                        "/api/auth/forgot-password",
+                        "/actuator/health",
+                        "/actuator/prometheus")
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
         .build();
   }
 
   @Bean
-  public AuthenticationManager authenticationManager(
-      AuthenticationConfiguration config) throws Exception {
+  public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
+      throws Exception {
     return config.getAuthenticationManager();
   }
 
   @Bean
   public AuthenticationProvider authenticationProvider() {
-    DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+    DaoAuthenticationProvider provider = new PasswordHashAuthenticationProvider();
     provider.setUserDetailsService(userDetailsService);
     provider.setPasswordEncoder(passwordEncoder());
     return provider;

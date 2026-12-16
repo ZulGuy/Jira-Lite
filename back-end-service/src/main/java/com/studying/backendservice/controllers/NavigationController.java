@@ -2,6 +2,8 @@ package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.AuthRequest;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,6 +20,12 @@ import org.springframework.web.client.RestTemplate;
 @Controller
 public class NavigationController {
 
+  private final String selfUrl;
+
+  public NavigationController(@Value("${app.self-url:http://localhost:8080}") String selfUrl) {
+    this.selfUrl = selfUrl;
+  }
+
   @GetMapping("/login")
   public String loginPage(Model model) {
     model.addAttribute("request", new AuthRequest());
@@ -32,21 +40,15 @@ public class NavigationController {
       TenantContext.setTenantId("public");
     }
     RestTemplate restTemplate = new RestTemplateBuilder().build();
-    restTemplate.getMessageConverters()
-        .add(new MappingJackson2HttpMessageConverter());
-    restTemplate.getMessageConverters().forEach(c -> System.out.println(c.getClass()));
+    restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
     HttpHeaders h = new HttpHeaders();
     h.setContentType(MediaType.APPLICATION_JSON);
     h.add("X-Tenant-Id", TenantContext.getTenantId());
-    HttpEntity<AuthRequest> entity = new HttpEntity<>(request, h);
-    ResponseEntity<String> response = restTemplate.postForEntity(
-        "http://localhost:8080/api/auth/login",
-        entity,
-        String.class);
-
-    System.out.println(response.getHeaders());
-    System.out.println(response.getStatusCode());
-    System.out.println(response.getBody());
+    // AuthRequest never serializes its password, so the outbound body is built explicitly.
+    HttpEntity<Map<String, String>> entity =
+        new HttpEntity<>(Map.of("email", request.getEmail(), "password", request.getPassword()), h);
+    ResponseEntity<String> response =
+        restTemplate.postForEntity(selfUrl + "/api/auth/login", entity, String.class);
 
     if (response.getBody() != null) {
       return "redirect:/login";

@@ -1,8 +1,12 @@
 package com.studying.backendservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class ResetPasswordRequest {
 
   private String token;
+
+  @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
   private String newPassword;
 
   public String getToken() {

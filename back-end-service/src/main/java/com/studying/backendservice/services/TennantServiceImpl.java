@@ -2,10 +2,9 @@ package com.studying.backendservice.services;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.TennantDTO;
-import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.publicentities.Tennant;
+import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.publicrepos.PublicTennantRepository;
-import com.studying.backendservice.utils.Role;
 import com.studying.backendservice.utils.TennantCreationUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -30,9 +29,11 @@ public class TennantServiceImpl implements TennantService {
   private static final Pattern VALID_NAME = Pattern.compile("^[a-z][a-z0-9_]{2,29}$");
 
   @Autowired
-  public TennantServiceImpl(JdbcTemplate jdbcTemplate,
+  public TennantServiceImpl(
+      JdbcTemplate jdbcTemplate,
       PublicTennantRepository publicTennantRepository,
-      UserServiceImpl userService, TennantCreationUtil tennantCreationUtil,
+      UserServiceImpl userService,
+      TennantCreationUtil tennantCreationUtil,
       SchemaService schemaService) {
     this.jdbcTemplate = jdbcTemplate;
     this.publicTennantRepository = publicTennantRepository;
@@ -51,7 +52,8 @@ public class TennantServiceImpl implements TennantService {
 
   @Override
   public TennantDTO getTennantByName(String name) {
-    return publicTennantRepository.findByName(name)
+    return publicTennantRepository
+        .findByName(name)
         .map(this::toDto)
         .orElseThrow(() -> new EntityNotFoundException("Tennant not found: " + name));
   }
@@ -66,8 +68,7 @@ public class TennantServiceImpl implements TennantService {
     createSchema(name);
 
     TennantDTO tennantDTO = tennantCreationUtil.savePublicMetadata(name, adminId);
-    UserDTO admin = userService.getPublicUserById(adminId);
-    admin.setRole(Role.ROLE_ADMIN);
+    User admin = userService.getPublicUser(adminId);
     TenantContext.setTenantId(name);
     try {
       tennantCreationUtil.copyUserToTenant(admin);
@@ -95,11 +96,12 @@ public class TennantServiceImpl implements TennantService {
     }
   }
 
-
   private void validateName(String name) {
     if (name == null || !VALID_NAME.matcher(name).matches()) {
-      throw new IllegalArgumentException("Invalid tenant name: '" + name
-          + "'. Use 3-30 lowercase letters, digits, or underscores.");
+      throw new IllegalArgumentException(
+          "Invalid tenant name: '"
+              + name
+              + "'. Use 3-30 lowercase letters, digits, or underscores.");
     }
 
     if (name.equals("public") || name.startsWith("pg_")) {
@@ -110,12 +112,8 @@ public class TennantServiceImpl implements TennantService {
   private List<String> loadDdl(String schema) {
     try {
       ClassPathResource resource = new ClassPathResource("db/tenant-template.sql");
-      String sql = resource.getContentAsString(StandardCharsets.UTF_8)
-          .replace("{schema}", schema);
-      return Arrays.stream(sql.split(";"))
-          .map(String::trim)
-          .filter(s -> !s.isBlank())
-          .toList();
+      String sql = resource.getContentAsString(StandardCharsets.UTF_8).replace("{schema}", schema);
+      return Arrays.stream(sql.split(";")).map(String::trim).filter(s -> !s.isBlank()).toList();
     } catch (Exception e) {
       throw new RuntimeException("Cannot load tenant DDL template", e);
     }
@@ -124,9 +122,13 @@ public class TennantServiceImpl implements TennantService {
   @Override
   @Transactional
   public void deleteTennant(int id) {
-    Tennant tennant = publicTennantRepository.findById(id)
-        .orElseThrow(() -> new EntityNotFoundException("Tennant not found"));
-    publicTennantRepository.deleteById(id);
+    Tennant tennant =
+        publicTennantRepository
+            .findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("Tennant not found"));
+    // Both deletes share this transaction: the invitations reference the tenant row.
+    jdbcTemplate.update("DELETE FROM public.invitation_token WHERE tennant = ?", tennant.getName());
+    jdbcTemplate.update("DELETE FROM public.tennants WHERE id = ?", id);
     jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + tennant.getName() + " CASCADE");
     schemaService.saveSchemas();
   }

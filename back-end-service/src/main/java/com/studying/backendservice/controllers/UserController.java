@@ -28,11 +28,13 @@ public class UserController {
     this.userService = userService;
   }
 
+  @PreAuthorize("@securityService.isTenantContext()")
   @GetMapping
   public List<UserDTO> search(@RequestParam Optional<String> query) {
     return userService.searchUsers(query.orElse(""));
   }
 
+  @PreAuthorize("@securityService.isTenantContext()")
   @GetMapping("/{id}")
   public UserDTO getById(@PathVariable int id) {
     return userService.getUserById(id);
@@ -50,18 +52,19 @@ public class UserController {
     return user;
   }
 
+  @PreAuthorize("@securityService.haveAdminAccess(principal)")
   @DeleteMapping("/{id}")
   public ResponseEntity<String> deleteUser(@PathVariable int id) {
-    if (userService.getCurrentUser().getRole().name().equals("ROLE_ADMIN")) {
+    if (userService.getUserById(id).getRole().name().equals("ROLE_ADMIN")) {
       return ResponseEntity.status(403).body("Unable to delete administrator");
     }
     userService.delete(id);
     return ResponseEntity.ok("User successfully deleted");
   }
 
+  @PreAuthorize("@securityService.haveAdminAccess(principal)")
   @PutMapping("/{id}")
   public void updateUser(@PathVariable int id, @RequestBody UserDTO dto) {
-    userService.update(dto);
+    userService.update(id, dto);
   }
-
 }

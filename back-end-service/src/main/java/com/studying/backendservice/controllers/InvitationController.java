@@ -1,7 +1,7 @@
 package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.dto.UserDTO;
+import com.studying.backendservice.dto.InviteRegisterRequest;
 import com.studying.backendservice.services.InvitationService;
 import com.studying.backendservice.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,22 +43,20 @@ public class InvitationController {
   }
 
   @PostMapping("/register")
-  public ResponseEntity<?> register(@RequestParam String token, @RequestBody UserDTO payload) {
+  public ResponseEntity<?> register(
+      @RequestParam String token, @RequestBody InviteRegisterRequest payload) {
     if (!invitationService.validateToken(token)) {
       return ResponseEntity.badRequest().body("Невалідний або використаний токен");
     }
 
     String email = invitationService.getEmailByToken(token);
     String tennant = invitationService.getTennantByToken(token);
-    payload.setTennant(tennant);
-    payload.setEmail(email);
     TenantContext.setTenantId(tennant);
-    userService.register(payload);
+    userService.register(email, payload.getName(), payload.getPassword(), tennant);
     TenantContext.setTenantId("public");
-    userService.register(payload);
+    userService.register(email, payload.getName(), payload.getPassword(), tennant);
     invitationService.markUsed(token);
 
     return ResponseEntity.ok("Користувача створено");
   }
 }
-
