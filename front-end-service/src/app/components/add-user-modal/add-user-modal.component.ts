@@ -54,12 +54,9 @@ export class AddUserModalComponent {
   }
 
   addUser(): void {
-    console.log('selectedUserId:', this.selectedUserId);
-    console.log('selectedRole:', this.selectedRole);
 
     if (this.selectedUserId && this.selectedRole) {
       const roles = this.selectedRole ? [this.selectedRole] : [];
-      console.log('addUserToProject call:', { userId: this.selectedUserId, roles });
       this.projectUserService.addUserToProject(this.projectId, this.selectedUserId, roles)
       .subscribe({
         next: () => {

@@ -56,7 +56,6 @@ export class TaskDetailComponent implements OnInit {
 
   loadTask() {
     this.taskService.getTaskById(this.taskId).subscribe(t => {
-      console.log('TASK:', t);
 
       this.task = t;
 
@@ -73,7 +72,6 @@ export class TaskDetailComponent implements OnInit {
 
   loadComments() {
     this.commentService.getCommentsForTask(this.taskId).subscribe(data => {
-      console.log('Коментарі з сервера:', data);
       this.comments = data;
     });
   }

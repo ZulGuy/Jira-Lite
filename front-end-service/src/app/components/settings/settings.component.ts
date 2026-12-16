@@ -46,8 +46,6 @@ export class SettingsComponent implements OnInit {
           this.projectUsers = users;
           this.canManage = this.checkManageAccess();
 
-          console.log('[DEBUG] user:', this.user); // Тепер точно буде видно
-          console.log('[DEBUG] role:', this.user?.role);
         });
       });
     });
@@ -62,7 +60,6 @@ export class SettingsComponent implements OnInit {
     this.projectUserService.getProjectUsers(this.projectId).subscribe(users => {
       this.projectUsers = users;
       this.canManage = this.checkManageAccess(); // Не забувай оновити флаг
-      console.log('[DEBUG] Loaded project users:', this.projectUsers);
     });
   }
 
@@ -76,8 +73,6 @@ export class SettingsComponent implements OnInit {
 
   checkManageAccess(): boolean {
     if (!this.user) return false;
-    console.log('user:', this.user);
-    console.log('role:', this.user.role);
     if (this.user.role === 'ROLE_ADMIN') return true;
     const pu = this.projectUsers.find(u => u.id === this.user!.id);
     return pu?.roles?.includes('ADMIN') ?? false;
