@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { isHandledByCaller } from '../../services/http-error';
+import { isHandledByCaller, userMessage } from '../../services/http-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
@@ -42,7 +42,7 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: err => {
         if (isHandledByCaller(err)) {
-          this.error = err.error?.message || 'Не вдалося змінити пароль';
+          this.error = userMessage(err, 'Не вдалося змінити пароль');
         }
       }
     });

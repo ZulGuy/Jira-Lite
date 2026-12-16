@@ -4,7 +4,7 @@ import {Router, RouterLink} from "@angular/router";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
 import Swal from "sweetalert2";
-import {isHandledByCaller} from "../../services/http-error";
+import {isHandledByCaller, userMessage} from "../../services/http-error";
 
 @Component({
   standalone: true,
@@ -32,10 +32,7 @@ export class RegisterComponent {
         if (!isHandledByCaller(err)) {
           return;
         }
-        const msg = typeof err.error === 'string'
-          ? err.error
-          : err.error?.message || 'Registration failed';
-        Swal.fire({text: msg, icon: 'error'});
+        Swal.fire({text: userMessage(err, 'Registration failed'), icon: 'error'});
       }
     });
   }

@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import {environment} from "../../../environments/environment";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
-import {isHandledByCaller} from "../../services/http-error";
+import {isHandledByCaller, userMessage} from "../../services/http-error";
 import Swal from "sweetalert2";
 
 @Component({
@@ -44,7 +44,7 @@ export class RegisterInviteComponent implements OnInit {
       next: () => Swal.fire({text: 'Успішно!', icon: 'success'}),
       error: err => {
         if (isHandledByCaller(err)) {
-          Swal.fire({text: err.error || 'Помилка', icon: 'error'});
+          Swal.fire({text: userMessage(err, 'Помилка'), icon: 'error'});
         }
       }
     });

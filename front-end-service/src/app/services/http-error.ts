@@ -25,8 +25,13 @@ export function errorMessage(err: HttpErrorResponse): string {
       if (err.status >= 500) {
         return 'Помилка сервера. Спробуйте пізніше';
       }
-      return backendMessage(err) ?? 'Сталась помилка';
+      return userMessage(err, 'Сталась помилка');
   }
+}
+
+// Message the backend sent for this error, or the fallback. Never prints the raw body, which may be an object or array.
+export function userMessage(err: HttpErrorResponse, fallback: string): string {
+  return backendMessage(err) ?? fallback;
 }
 
 function backendMessage(err: HttpErrorResponse): string | null {

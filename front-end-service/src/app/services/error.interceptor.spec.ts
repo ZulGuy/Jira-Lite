@@ -3,7 +3,7 @@ import { HttpClient, HttpContext, HttpErrorResponse, provideHttpClient, withInte
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { errorInterceptor } from './error.interceptor';
 import { credentialsInterceptor } from './credentials.interceptor';
-import { errorMessage, SKIP_ERROR_TOAST } from './http-error';
+import { errorMessage, SKIP_ERROR_TOAST, userMessage } from './http-error';
 import { NotificationService } from './notification.service';
 
 describe('errorInterceptor', () => {
@@ -100,5 +100,24 @@ describe('errorMessage', () => {
 
   it('falls back to a generic message when the body has nothing usable', () => {
     expect(errorMessage(err(418))).toBe('Сталась помилка');
+  });
+});
+
+describe('userMessage', () => {
+  const err = (error: unknown) => new HttpErrorResponse({ status: 400, error });
+
+  it('uses a plain string body', () => {
+    expect(userMessage(err('Already exists'), 'fallback')).toBe('Already exists');
+  });
+
+  it('uses the message of a JSON body', () => {
+    expect(userMessage(err({ message: 'Невалідний токен' }), 'fallback')).toBe('Невалідний токен');
+  });
+
+  it('falls back instead of printing an array or an object without a message', () => {
+    expect(userMessage(err([{ methodName: 'x' }]), 'fallback')).toBe('fallback');
+    expect(userMessage(err({ detail: 1 }), 'fallback')).toBe('fallback');
+    expect(userMessage(err(null), 'fallback')).toBe('fallback');
+    expect(userMessage(err(''), 'fallback')).toBe('fallback');
   });
 });
