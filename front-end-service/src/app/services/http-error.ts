@@ -7,8 +7,10 @@ export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
 const HANDLED_BY_CALLER = new Set([400, 409, 422]);
 
 // True when the error interceptor stays silent and the caller is expected to report the failure.
-export function isHandledByCaller(err: HttpErrorResponse): boolean {
-  return HANDLED_BY_CALLER.has(err.status);
+// Only requests that change data are left to callers: a failed GET (page or list load) has no form
+// to show the message in, so the interceptor always reports it.
+export function isHandledByCaller(err: HttpErrorResponse, method = 'POST'): boolean {
+  return method !== 'GET' && method !== 'HEAD' && HANDLED_BY_CALLER.has(err.status);
 }
 
 export function errorMessage(err: HttpErrorResponse): string {

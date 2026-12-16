@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import {environment} from "../../../environments/environment";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
-import {isHandledByCaller, userMessage} from "../../services/http-error";
+import {isHandledByCaller, SKIP_ERROR_TOAST, userMessage} from "../../services/http-error";
 import Swal from "sweetalert2";
 
 @Component({
@@ -26,7 +26,9 @@ export class RegisterInviteComponent implements OnInit {
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`).subscribe({
+    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    }).subscribe({
       next: res => {
         this.valid = res;
         this.checked = true;
@@ -37,7 +39,7 @@ export class RegisterInviteComponent implements OnInit {
           this.valid = false;
           this.checked = true;
         } else {
-          // Network or server problem (already toasted): do not claim the link is bad.
+          // Network or server problem: do not claim the link is bad.
           this.verificationFailed = true;
         }
       }

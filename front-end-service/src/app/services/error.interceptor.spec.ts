@@ -30,9 +30,10 @@ describe('errorInterceptor', () => {
 
   afterEach(() => httpMock.verify());
 
-  function failWith(status: number, body: unknown = null): HttpErrorResponse | undefined {
+  function failWith(status: number, body: unknown = null, method: 'GET' | 'POST' = 'GET'): HttpErrorResponse | undefined {
     let received: HttpErrorResponse | undefined;
-    http.get('/api/x').subscribe({ error: e => (received = e) });
+    const call = method === 'GET' ? http.get('/api/x') : http.post('/api/x', {});
+    call.subscribe({ error: e => (received = e) });
     httpMock.expectOne('/api/x').flush(body, { status, statusText: 'err' });
     return received;
   }
@@ -54,12 +55,20 @@ describe('errorInterceptor', () => {
     expect(notifications.error).toHaveBeenCalledWith('Немає зʼєднання з сервером');
   });
 
-  it('leaves 400, 409 and 422 to the caller but still rethrows them', () => {
+  it('leaves 400, 409 and 422 of data-changing requests to the caller but still rethrows them', () => {
     [400, 409, 422].forEach(status => {
-      const received = failWith(status, 'nope');
+      const received = failWith(status, 'nope', 'POST');
       expect(received?.status).toBe(status);
     });
     expect(notifications.error).not.toHaveBeenCalled();
+  });
+
+  it('shows a toast for 400, 409 and 422 of GET requests, which have no form to report them', () => {
+    [400, 409, 422].forEach(status => {
+      notifications.error.calls.reset();
+      failWith(status, { message: 'Bad id' });
+      expect(notifications.error).toHaveBeenCalledOnceWith('Bad id');
+    });
   });
 
   it('stays silent for requests marked with SKIP_ERROR_TOAST but still rethrows', () => {
