@@ -2,6 +2,7 @@ package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.entities.tenantentities.InvitationToken;
+import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.tenantrepos.InvitationTokenRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import jakarta.mail.internet.MimeMessage;
@@ -37,7 +38,7 @@ public class InvitationService {
     if (userRepository.existsByEmail(email)
         && userRepository.findByEmail(email).isPresent()
         && !userRepository.findByEmail(email).get().getTenant().equals("public")) {
-      throw new IllegalStateException("A user with this email is already registered.");
+      throw new ConflictException("A user with this email is already registered.");
     }
     if (tokenRepo.existsByEmailAndUsedFalse(email)) {
       throw new IllegalArgumentException("An invitation has already been sent");

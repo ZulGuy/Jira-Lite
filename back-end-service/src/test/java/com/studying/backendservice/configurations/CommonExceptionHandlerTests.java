@@ -2,6 +2,7 @@ package com.studying.backendservice.configurations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.studying.backendservice.exceptions.ConflictException;
 import jakarta.persistence.EntityNotFoundException;
 import java.nio.file.AccessDeniedException;
 import java.util.Map;
@@ -72,8 +73,8 @@ class CommonExceptionHandlerTests {
   @Test
   void conflictReturnsMessageOnly() {
     ResponseEntity<Object> response =
-        handler.handleIllegalStateException(
-            new IllegalStateException("A user with this email is already registered."), null);
+        handler.handleConflictException(
+            new ConflictException("A user with this email is already registered."), null);
 
     assertThat(response.getStatusCode().value()).isEqualTo(409);
     assertThat(response.getBody())
@@ -82,7 +83,16 @@ class CommonExceptionHandlerTests {
 
   @Test
   void conflictWithoutMessageFallsBackToFixedText() {
-    assertThat(handler.handleIllegalStateException(new IllegalStateException(), null).getBody())
+    assertThat(handler.handleConflictException(new ConflictException(null), null).getBody())
         .isEqualTo(Map.of("message", "Conflict"));
+  }
+
+  @Test
+  void plainIllegalStateExceptionIsNotTreatedAsConflict() {
+    ResponseEntity<Object> response =
+        handler.handleOtherExceptions(new IllegalStateException("framework internals"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(500);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Internal server error"));
   }
 }

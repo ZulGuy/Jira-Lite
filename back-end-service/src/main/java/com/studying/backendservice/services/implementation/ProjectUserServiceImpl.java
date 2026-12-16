@@ -6,6 +6,7 @@ import com.studying.backendservice.dto.UpdateProjectRolesDTO;
 import com.studying.backendservice.entities.tenantentities.Project;
 import com.studying.backendservice.entities.tenantentities.ProjectUser;
 import com.studying.backendservice.entities.userentity.User;
+import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.tenantrepos.ProjectRepository;
 import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
@@ -48,7 +49,7 @@ public class ProjectUserServiceImpl implements ProjectUserService {
   @Transactional
   public void addUserToProject(int projectId, @Valid AddUserToProjectDTO dto) {
     if (projectUserRepository.existsByUserIdAndProjectId(dto.userId(), projectId)) {
-      throw new IllegalStateException("User was already added to the project.");
+      throw new ConflictException("User was already added to the project.");
     }
     Project project =
         projectRepository
