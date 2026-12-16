@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpContext } from '@angular/common/http';
-import { SKIP_ERROR_TOAST } from './http-error';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { errorMessage, SKIP_ERROR_TOAST } from './http-error';
+import { NotificationService } from './notification.service';
 import { environment } from '../../environments/environment';
 import {Observable, of} from 'rxjs';
 import {catchError, map, tap} from "rxjs/operators";
@@ -13,6 +14,7 @@ export class AuthService {
   public redirectUrl: string | null = null;
   private user: UserDTO & { role: string } | null = null;
   projectUsers: ProjectUserDTO[] = null;
+  private notifications = inject(NotificationService);
 
   constructor(private http: HttpClient, private projectUserService: ProjectUserService) {}
 
@@ -66,7 +68,7 @@ export class AuthService {
     }).pipe(
       tap(user => this.setCurrentUser(user)), // можна роль доставати з claims, якщо хочеш
       map(() => true),
-      catchError(() => of(false))
+      catchError(err => this.falseUnlessOutage(err))
     );
   }
 
@@ -85,8 +87,17 @@ export class AuthService {
         const current = users.find(u => u.id === currentUser?.id);
         return !!current && (current.roles.includes('ADMIN') || current.roles.includes('EDITOR'));
       }),
-      catchError(() => of(false))
+      catchError(err => this.falseUnlessOutage(err))
     );
+  }
+
+  // 401 and 403 are expected answers for these probes. Anything else (network, 5xx) is an outage
+  // and must not look like a logout or a read-only project, so tell the user.
+  private falseUnlessOutage(err: HttpErrorResponse): Observable<boolean> {
+    if (err.status !== 401 && err.status !== 403) {
+      this.notifications.error(errorMessage(err));
+    }
+    return of(false);
   }
 
   forgotPassword(email: string): Observable<void> {

@@ -6,6 +6,8 @@ import { AuthService } from './auth.service';
 import { ProjectUserService } from './project-user.service';
 import { environment } from '../../environments/environment';
 import { SKIP_ERROR_TOAST } from './http-error';
+import { NotificationService } from './notification.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 function jwtWith(payload: object): string {
   return `header.${btoa(JSON.stringify(payload))}.signature`;
@@ -15,15 +17,18 @@ describe('AuthService', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
   let projectUsers: jasmine.SpyObj<ProjectUserService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(() => {
     localStorage.clear();
     projectUsers = jasmine.createSpyObj('ProjectUserService', ['getProjectUsers']);
+    notifications = jasmine.createSpyObj('NotificationService', ['error']);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ProjectUserService, useValue: projectUsers }
+        { provide: ProjectUserService, useValue: projectUsers },
+        { provide: NotificationService, useValue: notifications }
       ]
     });
     service = TestBed.inject(AuthService);
@@ -92,12 +97,22 @@ describe('AuthService', () => {
       req.flush({ id: 1 });
     });
 
-    it('is false when the request fails', () => {
+    it('is false without a message when the session is missing (401)', () => {
       let result: boolean | undefined;
       service.isAuthenticated().subscribe(r => (result = r));
       httpMock.expectOne(`${environment.apiUrl}/api/users/current`)
         .flush(null, { status: 401, statusText: 'Unauthorized' });
       expect(result).toBeFalse();
+      expect(notifications.error).not.toHaveBeenCalled();
+    });
+
+    it('is false but tells the user when the server is down (500)', () => {
+      let result: boolean | undefined;
+      service.isAuthenticated().subscribe(r => (result = r));
+      httpMock.expectOne(`${environment.apiUrl}/api/users/current`)
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      expect(result).toBeFalse();
+      expect(notifications.error).toHaveBeenCalledOnceWith('Помилка сервера. Спробуйте пізніше');
     });
   });
 
@@ -141,11 +156,24 @@ describe('AuthService', () => {
       });
     });
 
-    it('denies when the project users cannot be loaded', done => {
+    it('denies silently when the project answers 403', done => {
       service.setCurrentUser(user('ROLE_USER'));
-      projectUsers.getProjectUsers.and.returnValue(throwError(() => new Error('boom')));
+      projectUsers.getProjectUsers.and.returnValue(
+        throwError(() => new HttpErrorResponse({ status: 403 })));
       service.canEditTask(1).subscribe(ok => {
         expect(ok).toBeFalse();
+        expect(notifications.error).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('denies but tells the user when the project users cannot be loaded (500)', done => {
+      service.setCurrentUser(user('ROLE_USER'));
+      projectUsers.getProjectUsers.and.returnValue(
+        throwError(() => new HttpErrorResponse({ status: 500 })));
+      service.canEditTask(1).subscribe(ok => {
+        expect(ok).toBeFalse();
+        expect(notifications.error).toHaveBeenCalledTimes(1);
         done();
       });
     });
