@@ -1,0 +1,17 @@
+<FindBugsFilter>
+  <!-- JPA entities: associations and collections must be passed by reference -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="~com\.studying\.backendservice\.entities\..*"/>
+  </Match>
+  <!-- Spring constructor injection -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Class name="~com\.studying\.backendservice\.(configurations|controllers|filters|services|utils)\..*"/>
+  </Match>
+  <!-- Request/response DTOs: plain data carriers, not shared state -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    <Class name="~com\.studying\.backendservice\.dto\..*"/>
+  </Match>
+</FindBugsFilter>
