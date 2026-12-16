@@ -11,36 +11,34 @@ export class CommentService {
   constructor(private http: HttpClient) {}
 
   getByTaskId(taskId: number): Observable<CommentDTO[]> {
-    return this.http.get<CommentDTO[]>(`${this.api}/task/${taskId}`, { withCredentials: true });
+    return this.http.get<CommentDTO[]>(`${this.api}/task/${taskId}`);
   }
 
   addComment(taskId: number, description: string): Observable<CommentDTO> {
     return this.http.post<CommentDTO>(
       this.api,
-      { task: { id: taskId }, description },
-      { withCredentials: true }
+      { task: { id: taskId }, description }
     );
   }
 
   getCommentsForTask(taskId: number): Observable<CommentDTO[]> {
-    return this.http.get<CommentDTO[]>(`${this.api}/tasks/${taskId}`, { withCredentials: true });
+    return this.http.get<CommentDTO[]>(`${this.api}/tasks/${taskId}`);
   }
 
   addCommentToTask(taskId: number, description: string): Observable<void> {
     return this.http.post<void>(
       `${this.api}/tasks/${taskId}`,
-      { description },
-      { withCredentials: true }
+      { description }
     );
   }
 
 
   deleteComment(taskId: number, id: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/task/${taskId}/${id}`, { withCredentials: true });
+    return this.http.delete<void>(`${this.api}/task/${taskId}/${id}`);
   }
 
   updateComment(taskId: number, comment: CommentDTO): Observable<void> {
-    return this.http.put<void>(`${this.api}/task/${taskId}/${comment.id}`, comment, { withCredentials: true });
+    return this.http.put<void>(`${this.api}/task/${taskId}/${comment.id}`, comment);
   }
 
 }

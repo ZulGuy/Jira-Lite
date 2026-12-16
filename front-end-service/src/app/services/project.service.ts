@@ -13,11 +13,11 @@ export class ProjectService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<ProjectDTO[]> {
-    return this.http.get<ProjectDTO[]>(this.api, { withCredentials: true });
+    return this.http.get<ProjectDTO[]>(this.api);
   }
 
   getById(id: number): Observable<ProjectDTO> {
-    return this.http.get<ProjectDTO>(`${this.api}/${id}`, { withCredentials: true });
+    return this.http.get<ProjectDTO>(`${this.api}/${id}`);
   }
 
   private currentProject = new BehaviorSubject<ProjectDTO | null>(null);
@@ -41,10 +41,10 @@ export class ProjectService {
   }
 
   createProject(project: { name: string; description: string }): Observable<ProjectDTO> {
-    return this.http.post<ProjectDTO>(`${this.api}`, project, { withCredentials: true });
+    return this.http.post<ProjectDTO>(`${this.api}`, project);
   }
 
   deleteProject(projectId: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/${projectId}`, { withCredentials: true });
+    return this.http.delete<void>(`${this.api}/${projectId}`);
   }
 }

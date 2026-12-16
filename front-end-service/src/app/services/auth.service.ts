@@ -24,7 +24,7 @@ export class AuthService {
   }
 
   login(credentials: { email: string, password: string }): Observable<any> {
-    return this.http.post<{ token: string }>(`${this.api}/login`, credentials, { withCredentials: true }).pipe(
+    return this.http.post<{ token: string }>(`${this.api}/login`, credentials).pipe(
       tap(response => {
         const payload = JSON.parse(atob(response.token.split('.')[1]));
         localStorage.setItem('tenantId', payload.tennantId || 'public');
@@ -33,19 +33,17 @@ export class AuthService {
   }
 
   logout(): Observable<any> {
-    return this.http.post(`${this.api}/logout`, {}, { withCredentials: true });
+    return this.http.post(`${this.api}/logout`, {});
   }
 
   register(data: { email: string, password: string }): Observable<any> {
     return this.http.post(`${this.api}/register`, data, {
-      withCredentials: true,
       responseType: 'text'
     });
   }
 
   switchTenant(): Observable<string> {
     return this.http.get(`${this.api}/switch-tenant`, {
-      withCredentials: true,
       responseType: 'text'
     }).pipe(
       tap(msg => {
@@ -56,7 +54,7 @@ export class AuthService {
   }
 
   isAuthenticated(): Observable<any> {
-    return this.http.get<UserDTO>(`${environment.apiUrl}/api/users/current`, { withCredentials: true }).pipe(
+    return this.http.get<UserDTO>(`${environment.apiUrl}/api/users/current`).pipe(
       tap(user => this.setCurrentUser(user)), // можна роль доставати з claims, якщо хочеш
       map(() => true),
       catchError(() => of(false))

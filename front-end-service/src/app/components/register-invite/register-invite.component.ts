@@ -24,14 +24,14 @@ export class RegisterInviteComponent implements OnInit {
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`, { withCredentials: true }).subscribe(res => {
+    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`).subscribe(res => {
       this.valid = res;
       this.checked = true;
     });
   }
 
   submit() {
-    this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user, { withCredentials: true })
+    this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user)
     .subscribe({
       next: () => Swal.fire({text: 'Успішно!', icon: 'success'}),
       error: err => Swal.fire({text: err.error || 'Помилка', icon: 'error'})

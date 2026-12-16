@@ -12,16 +12,14 @@ export class ProjectUserService {
 
   getProjectUsers(projectId: number): Observable<ProjectUserDTO[]> {
     return this.http.get<ProjectUserDTO[]>(
-      `${this.api}/${projectId}/users`,
-      { withCredentials: true}
+      `${this.api}/${projectId}/users`
     );
   }
 
   addUserToProject(projectId: number, userId: number, roles: ProjectRole[]): Observable<void> {
     return this.http.post<void>(
       `${this.api}/${projectId}/users`,
-      { userId, roles },
-      { withCredentials: true}
+      { userId, roles }
     );
   }
 
@@ -29,15 +27,13 @@ export class ProjectUserService {
   updateRoles(projectId: number, userId: number, roles: ProjectRole[]): Observable<void> {
     return this.http.put<void>(
       `${this.api}/${projectId}/users/${userId}/roles`,
-      { roles },
-      { withCredentials: true }
+      { roles }
     );
   }
 
   removeUserFromProject(projectId: number, userId: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.api}/${projectId}/users/${userId}`,
-      { withCredentials: true}
+      `${this.api}/${projectId}/users/${userId}`
     );
   }
 

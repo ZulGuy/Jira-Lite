@@ -11,19 +11,19 @@ export class TennantService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<TenantDTO[]> {
-    return this.http.get<TenantDTO[]>(this.api, { withCredentials: true });
+    return this.http.get<TenantDTO[]>(this.api);
   }
 
   getByName(name: string): Observable<TenantDTO> {
-    return this.http.get<TenantDTO>(`${this.api}/${name}`, { withCredentials: true });
+    return this.http.get<TenantDTO>(`${this.api}/${name}`);
   }
 
   create(name: string): Observable<TenantDTO> {
     const params = new HttpParams().set('name', name);
-    return this.http.post<TenantDTO>(this.api, null, { params, withCredentials: true });
+    return this.http.post<TenantDTO>(this.api, null, { params });
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/${id}`, { withCredentials: true });
+    return this.http.delete<void>(`${this.api}/${id}`);
   }
 }

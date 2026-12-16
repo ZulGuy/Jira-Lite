@@ -12,36 +12,35 @@ export class UserService {
   }
 
   getAll(query = ''): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.api}?query=${query}`, {withCredentials: true});
+    return this.http.get<UserDTO[]>(`${this.api}?query=${query}`);
   }
 
   // get current user
   getCurrentUser(): Observable<UserDTO> {
-    return this.http.get<UserDTO>(`${this.api}/current`, {withCredentials: true});
+    return this.http.get<UserDTO>(`${this.api}/current`);
   }
 
   // get user by id
   getUserById(id: number): Observable<UserDTO> {
-    return this.http.get<UserDTO>(`${this.api}/${id}`, {withCredentials: true});
+    return this.http.get<UserDTO>(`${this.api}/${id}`);
   }
 
   // toggle active status
   toggleActive(id: number): Observable<UserDTO> {
-    return this.http.patch<UserDTO>(`${this.api}/${id}/toggle-active`, {}, {withCredentials: true});
+    return this.http.patch<UserDTO>(`${this.api}/${id}/toggle-active`, {});
   }
 
   createUser(user: UserDTO): Observable<UserDTO> {
-    return this.http.post<UserDTO>(this.api, user, {withCredentials: true});
+    return this.http.post<UserDTO>(this.api, user);
   }
 
   deleteUser(id: number): Observable<string> {
     return this.http.delete<string>(`${this.api}/${id}`, {
-      withCredentials: true,
       responseType: 'text' as 'json'
     });
   }
 
   updateUser(user: UserDTO): Observable<UserDTO> {
-    return this.http.put<UserDTO>(`${this.api}/${user.id}`, user, {withCredentials: true});
+    return this.http.put<UserDTO>(`${this.api}/${user.id}`, user);
   }
 }

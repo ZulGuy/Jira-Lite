@@ -23,7 +23,6 @@ export class InviteUserComponent {
     if (!this.email.trim()) return;
 
     this.http.post(`${this.api}/invitations/send?email=${this.email}`, null, {
-      withCredentials: true,
       responseType: 'text'
     })
     .subscribe({
