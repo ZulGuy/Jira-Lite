@@ -1,0 +1,104 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClient, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { errorInterceptor } from './error.interceptor';
+import { credentialsInterceptor } from './credentials.interceptor';
+import { errorMessage, SKIP_ERROR_TOAST } from './http-error';
+import { NotificationService } from './notification.service';
+
+describe('errorInterceptor', () => {
+  let http: HttpClient;
+  let httpMock: HttpTestingController;
+  let notifications: jasmine.SpyObj<NotificationService>;
+
+  beforeEach(() => {
+    notifications = jasmine.createSpyObj('NotificationService', ['error']);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([credentialsInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: NotificationService, useValue: notifications }
+      ]
+    });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  function failWith(status: number, body: unknown = null): HttpErrorResponse | undefined {
+    let received: HttpErrorResponse | undefined;
+    http.get('/api/x').subscribe({ error: e => (received = e) });
+    httpMock.expectOne('/api/x').flush(body, { status, statusText: 'err' });
+    return received;
+  }
+
+  it('shows a toast for 401, 403, 404 and 5xx and rethrows the error', () => {
+    [401, 403, 404, 500, 503].forEach(status => {
+      notifications.error.calls.reset();
+      const received = failWith(status);
+      expect(received?.status).toBe(status);
+      expect(notifications.error).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('shows a toast when the server is unreachable', () => {
+    let received: HttpErrorResponse | undefined;
+    http.get('/api/x').subscribe({ error: e => (received = e) });
+    httpMock.expectOne('/api/x').error(new ProgressEvent('error'));
+    expect(received?.status).toBe(0);
+    expect(notifications.error).toHaveBeenCalledWith('Немає зʼєднання з сервером');
+  });
+
+  it('leaves 400, 409 and 422 to the caller but still rethrows them', () => {
+    [400, 409, 422].forEach(status => {
+      const received = failWith(status, 'nope');
+      expect(received?.status).toBe(status);
+    });
+    expect(notifications.error).not.toHaveBeenCalled();
+  });
+
+  it('stays silent for requests marked with SKIP_ERROR_TOAST but still rethrows', () => {
+    let received: HttpErrorResponse | undefined;
+    http.get('/api/x', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .subscribe({ error: e => (received = e) });
+    httpMock.expectOne('/api/x').flush(null, { status: 500, statusText: 'err' });
+    expect(received?.status).toBe(500);
+    expect(notifications.error).not.toHaveBeenCalled();
+  });
+
+  it('works together with credentialsInterceptor in the order used by the app', () => {
+    http.get('/api/x').subscribe({ error: () => undefined });
+    const req = httpMock.expectOne('/api/x');
+    expect(req.request.withCredentials).toBeTrue();
+    req.flush(null, { status: 500, statusText: 'err' });
+    expect(notifications.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not show anything for successful responses', () => {
+    http.get('/api/x').subscribe();
+    httpMock.expectOne('/api/x').flush({});
+    expect(notifications.error).not.toHaveBeenCalled();
+  });
+});
+
+describe('errorMessage', () => {
+  const err = (status: number, error: unknown = null) =>
+    new HttpErrorResponse({ status, error });
+
+  it('maps well-known statuses to fixed messages', () => {
+    expect(errorMessage(err(401))).toBe('Сесію завершено. Увійдіть знову');
+    expect(errorMessage(err(403))).toBe('Недостатньо прав для цієї дії');
+    expect(errorMessage(err(404))).toBe('Ресурс не знайдено');
+    expect(errorMessage(err(500))).toBe('Помилка сервера. Спробуйте пізніше');
+  });
+
+  it('uses the backend message for other statuses', () => {
+    expect(errorMessage(err(418, { message: 'teapot' }))).toBe('teapot');
+    expect(errorMessage(err(418, 'plain text'))).toBe('plain text');
+  });
+
+  it('falls back to a generic message when the body has nothing usable', () => {
+    expect(errorMessage(err(418))).toBe('Сталась помилка');
+  });
+});
