@@ -148,8 +148,7 @@ export class MainViewComponent implements OnInit {
           column.tasks.push(createdTask);
         }
         this.showCreateTaskModal = false;
-      },
-      error: (err) => console.error('Failed to create task', err)
+      }
     });
   }
 

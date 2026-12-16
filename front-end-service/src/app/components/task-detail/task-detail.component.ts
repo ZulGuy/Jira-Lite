@@ -77,8 +77,7 @@ export class TaskDetailComponent implements OnInit {
 
   save() {
     this.taskService.updateTask(this.task).subscribe({
-      next: () => Swal.fire('Збережено!'),
-      error: (err) => Swal.fire('Помилка збереження: ' + (err?.error?.message || err?.status || 'невідома помилка'))
+      next: () => Swal.fire('Збережено!')
     });
   }
 

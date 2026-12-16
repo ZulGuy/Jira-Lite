@@ -4,11 +4,12 @@ import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptor
 import { routes } from './app.routes';
 import { TenantInterceptor } from './services/tenant.interceptor';
 import { credentialsInterceptor } from './services/credentials.interceptor';
+import { errorInterceptor } from './services/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptorsFromDi(), withInterceptors([credentialsInterceptor])),
+    provideHttpClient(withInterceptorsFromDi(), withInterceptors([credentialsInterceptor, errorInterceptor])),
     { provide: HTTP_INTERCEPTORS, useClass: TenantInterceptor, multi: true }
   ]
 };
