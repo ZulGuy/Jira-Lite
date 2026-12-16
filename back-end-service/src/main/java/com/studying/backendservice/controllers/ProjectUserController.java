@@ -6,6 +6,7 @@ import com.studying.backendservice.dto.UpdateProjectRolesDTO;
 import com.studying.backendservice.services.ProjectUserService;
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/projects/{projectId}/users")
 public class ProjectUserController {
@@ -37,7 +39,7 @@ public class ProjectUserController {
   @PreAuthorize("@securityService.canManageProject(#projectId, principal)")
   @PostMapping
   public void addUser(@PathVariable int projectId, @RequestBody @Valid AddUserToProjectDTO dto) {
-    System.out.println("Received addUserToProject: " + dto.userId() + " roles: " + dto.roles());
+    log.info("Received addUserToProject: {} roles: {}", dto.userId(), dto.roles());
     projectUserService.addUserToProject(projectId, dto);
   }
 
