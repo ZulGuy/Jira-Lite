@@ -43,7 +43,7 @@ class CommonExceptionHandlerTests {
   void unexpectedErrorHidesInternalDetails() {
     ResponseEntity<Object> response =
         handler.handleOtherExceptions(
-            new IllegalStateException("jdbc:postgresql://db/jira_lite password rejected"), null);
+            new RuntimeException("jdbc:postgresql://db/jira_lite password rejected"), null);
 
     assertThat(response.getStatusCode().value()).isEqualTo(500);
     assertThat(response.getBody()).isEqualTo(Map.of("message", "Internal server error"));
@@ -67,5 +67,22 @@ class CommonExceptionHandlerTests {
                 .handleIllegalArgumentException(new IllegalArgumentException("  "), null)
                 .getBody())
         .isEqualTo(Map.of("message", "Bad request"));
+  }
+
+  @Test
+  void conflictReturnsMessageOnly() {
+    ResponseEntity<Object> response =
+        handler.handleIllegalStateException(
+            new IllegalStateException("A user with this email is already registered."), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(409);
+    assertThat(response.getBody())
+        .isEqualTo(Map.of("message", "A user with this email is already registered."));
+  }
+
+  @Test
+  void conflictWithoutMessageFallsBackToFixedText() {
+    assertThat(handler.handleIllegalStateException(new IllegalStateException(), null).getBody())
+        .isEqualTo(Map.of("message", "Conflict"));
   }
 }

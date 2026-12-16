@@ -37,6 +37,12 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.badRequest().body(message(ex, "Bad request"));
   }
 
+  // Thrown for state conflicts, such as an already registered email or a user already in a project.
+  @ExceptionHandler(IllegalStateException.class)
+  public ResponseEntity<Object> handleIllegalStateException(Exception ex, WebRequest request) {
+    return ResponseEntity.status(409).body(message(ex, "Conflict"));
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Object> handleOtherExceptions(Exception ex, WebRequest request) {
     log.error("Unhandled exception", ex);
