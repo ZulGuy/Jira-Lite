@@ -1,29 +1,54 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { RegisterInviteComponent } from './register-invite.component';
+import { NotificationService } from '../../services/notification.service';
 
 describe('RegisterInviteComponent', () => {
-  let component: RegisterInviteComponent;
   let fixture: ComponentFixture<RegisterInviteComponent>;
+  let component: RegisterInviteComponent;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ RegisterInviteComponent ],
-      providers: [ provideHttpClient(), provideHttpClientTesting(), provideRouter([]) ]
-    })
-    .compileComponents();
-  });
+      imports: [RegisterInviteComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['error']) },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => 'tok' } } } }
+      ]
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(RegisterInviteComponent);
     component = fixture.componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => httpMock.verify());
+
+  const validateRequest = () => httpMock.expectOne(r => r.url.includes('/invitations/validate'));
+
+  it('shows the form for a valid invitation', () => {
+    validateRequest().flush(true);
+    fixture.detectChanges();
+    expect(component.valid).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.alert-danger')).toBeNull();
+  });
+
+  it('shows the invalid-link message for an unknown token', () => {
+    validateRequest().flush(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert-danger')).not.toBeNull();
+  });
+
+  it('shows the invalid-link message when the server rejects the token with 400', () => {
+    validateRequest().flush({ message: 'Невалідний токен' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(component.checked).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.alert-danger')).not.toBeNull();
   });
 });

@@ -25,9 +25,16 @@ export class RegisterInviteComponent implements OnInit {
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('token') || '';
-    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`).subscribe(res => {
-      this.valid = res;
-      this.checked = true;
+    this.http.get<boolean>(`${this.api}/invitations/validate?token=${this.token}`).subscribe({
+      next: res => {
+        this.valid = res;
+        this.checked = true;
+      },
+      // A malformed token is rejected with 400; show the same message as for an unknown token.
+      error: () => {
+        this.valid = false;
+        this.checked = true;
+      }
     });
   }
 
