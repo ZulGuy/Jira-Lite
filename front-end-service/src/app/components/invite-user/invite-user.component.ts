@@ -1,4 +1,5 @@
 import {Component} from '@angular/core';
+import { isHandledByCaller } from '../../services/http-error';
 import {HttpClient} from '@angular/common/http';
 import {environment} from "../../../environments/environment";
 import {FormsModule} from "@angular/forms";
@@ -31,7 +32,9 @@ export class InviteUserComponent {
         this.email = '';
       },
       error: err => {
-        this.message = 'Помилка: ' + (err.error || 'невідомо');
+        if (isHandledByCaller(err)) {
+          this.message = 'Помилка: ' + (err.error || 'невідомо');
+        }
       }
     });
   }

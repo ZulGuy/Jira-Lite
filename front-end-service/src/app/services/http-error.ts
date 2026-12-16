@@ -1,0 +1,38 @@
+import { HttpContextToken, HttpErrorResponse } from '@angular/common/http';
+
+// Set on a request whose failure the caller treats as an expected outcome (for example a session probe).
+export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
+
+// Statuses the calling component reports itself (form validation, conflicts).
+const HANDLED_BY_CALLER = new Set([400, 409, 422]);
+
+// True when the error interceptor stays silent and the caller is expected to report the failure.
+export function isHandledByCaller(err: HttpErrorResponse): boolean {
+  return HANDLED_BY_CALLER.has(err.status);
+}
+
+export function errorMessage(err: HttpErrorResponse): string {
+  switch (err.status) {
+    case 0:
+      return 'Немає зʼєднання з сервером';
+    case 401:
+      return 'Сесію завершено. Увійдіть знову';
+    case 403:
+      return 'Недостатньо прав для цієї дії';
+    case 404:
+      return 'Ресурс не знайдено';
+    default:
+      if (err.status >= 500) {
+        return 'Помилка сервера. Спробуйте пізніше';
+      }
+      return backendMessage(err) ?? 'Сталась помилка';
+  }
+}
+
+function backendMessage(err: HttpErrorResponse): string | null {
+  const body = err.error;
+  if (typeof body === 'string' && body.length > 0) {
+    return body;
+  }
+  return typeof body?.message === 'string' ? body.message : null;
+}

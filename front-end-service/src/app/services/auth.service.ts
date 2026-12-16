@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_ERROR_TOAST } from './http-error';
 import { environment } from '../../environments/environment';
 import {Observable, of} from 'rxjs';
 import {catchError, map, tap} from "rxjs/operators";
@@ -24,7 +25,10 @@ export class AuthService {
   }
 
   login(credentials: { email: string, password: string }): Observable<any> {
-    return this.http.post<{ token: string }>(`${this.api}/login`, credentials).pipe(
+    // The login form reports failures itself: a 401 here means wrong credentials, not an expired session.
+    return this.http.post<{ token: string }>(`${this.api}/login`, credentials, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    }).pipe(
       tap(response => {
         const payload = JSON.parse(atob(response.token.split('.')[1]));
         localStorage.setItem('tenantId', payload.tennantId || 'public');
@@ -33,7 +37,10 @@ export class AuthService {
   }
 
   logout(): Observable<any> {
-    return this.http.post(`${this.api}/logout`, {});
+    // Logout always ends on the login page, so a failed request is not worth a toast.
+    return this.http.post(`${this.api}/logout`, {}, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    });
   }
 
   register(data: { email: string, password: string }): Observable<any> {
@@ -54,7 +61,9 @@ export class AuthService {
   }
 
   isAuthenticated(): Observable<any> {
-    return this.http.get<UserDTO>(`${environment.apiUrl}/api/users/current`).pipe(
+    return this.http.get<UserDTO>(`${environment.apiUrl}/api/users/current`, {
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    }).pipe(
       tap(user => this.setCurrentUser(user)), // можна роль доставати з claims, якщо хочеш
       map(() => true),
       catchError(() => of(false))
@@ -70,7 +79,7 @@ export class AuthService {
       return of(true);
     }
 
-    return this.projectUserService.getProjectUsers(projectId).pipe(
+    return this.projectUserService.getProjectUsers(projectId, true).pipe(
       map(users => {
         const currentUser = this.user;
         const current = users.find(u => u.id === currentUser?.id);

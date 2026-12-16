@@ -1,5 +1,8 @@
 // login.component.ts
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { errorMessage } from '../../services/http-error';
+import { NotificationService } from '../../services/notification.service';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +22,8 @@ export class LoginComponent {
   error: string | null = null;
   loginFailed = false;
 
+  private notifications = inject(NotificationService);
+
   constructor(private auth: AuthService, private router: Router) {}
 
   login() {
@@ -30,9 +35,13 @@ export class LoginComponent {
         localStorage.removeItem('recentProject');
         window.location.href = '/';
       },
-      error: () => {
-        this.loginFailed = true;
-        Swal.fire({text: 'Не вдалося авторизуватись. Перевірте логін та пароль.', icon: 'error'});
+      error: (err: HttpErrorResponse) => {
+        if ([400, 401, 403].includes(err.status)) {
+          this.loginFailed = true;
+          Swal.fire({text: 'Не вдалося авторизуватись. Перевірте логін та пароль.', icon: 'error'});
+        } else {
+          this.notifications.error(errorMessage(err));
+        }
       }
     });
   }

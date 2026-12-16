@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import {UserService} from "../../services/user.service";
 import {Router} from "@angular/router";
 import {UserDTO} from "../../types/api.types";
@@ -6,6 +7,7 @@ import {AuthService} from "../../services/auth.service";
 import {HttpClient} from "@angular/common/http";
 import {CommonModule} from "@angular/common";
 import {FormsModule} from "@angular/forms";
+import {errorMessage, isHandledByCaller} from "../../services/http-error";
 import Swal from 'sweetalert2';
 
 @Component({
@@ -24,6 +26,8 @@ export class UsersComponent implements OnInit {
   currentPage = 1;
   totalPages = 1;
   addingUser = false;
+
+  private notifications = inject(NotificationService);
 
   constructor(private userService: UserService, private router: Router, private authService: AuthService, private http: HttpClient) {}
 
@@ -90,7 +94,9 @@ export class UsersComponent implements OnInit {
             Swal.fire({text: req, icon: 'success'});
           },
           error: err => {
-            Swal.fire({text: err.error, icon: 'error'});
+            if (isHandledByCaller(err)) {
+              Swal.fire({text: errorMessage(err), icon: 'error'});
+            }
           }
         });
       }
@@ -103,7 +109,10 @@ export class UsersComponent implements OnInit {
 
   resendInvitation(email: string) {
     this.http.post(`/api/invitations/send?email=${email}`, null)
-    .subscribe(() => alert('Запрошення надіслано'));
+    .subscribe({
+      next: () => alert('Запрошення надіслано'),
+      error: err => this.notifications.callerError(err)
+    });
   }
 
 

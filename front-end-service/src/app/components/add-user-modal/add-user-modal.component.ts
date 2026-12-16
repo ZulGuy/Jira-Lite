@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output} from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import {ProjectUserService} from "../../services/project-user.service";
 import {UserDTO} from "../../types/api.types";
 import {ProjectRole} from "../../types/api.types";
@@ -26,6 +27,8 @@ export class AddUserModalComponent {
   searchTerm = '';
 
   availableRoles: ProjectRole[] = ['ADMIN', 'EDITOR', 'VIEWER'];
+
+  private notifications = inject(NotificationService);
 
   constructor(private userService: UserService, private projectUserService: ProjectUserService) {
     this.loadUsers();
@@ -58,9 +61,12 @@ export class AddUserModalComponent {
       const roles = this.selectedRole ? [this.selectedRole] : [];
       console.log('addUserToProject call:', { userId: this.selectedUserId, roles });
       this.projectUserService.addUserToProject(this.projectId, this.selectedUserId, roles)
-      .subscribe(() => {
-        this.userAddedToProject.emit();
-        this.closeModal();
+      .subscribe({
+        next: () => {
+          this.userAddedToProject.emit();
+          this.closeModal();
+        },
+        error: err => this.notifications.callerError(err)
       });
     }
   }

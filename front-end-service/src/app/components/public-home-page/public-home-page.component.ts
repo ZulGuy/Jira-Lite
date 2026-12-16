@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { TennantService } from '../../services/tennant.service';
@@ -21,6 +22,8 @@ export class PublicHomePageComponent implements OnInit {
   disabling = signal(false);
   showCreateModal = false;
 
+  private notifications = inject(NotificationService);
+
   constructor(
     private authService: AuthService,
     private tennantService: TennantService
@@ -36,7 +39,10 @@ export class PublicHomePageComponent implements OnInit {
           this.tenant.set(t);
           this.tenantLoading.set(false);
         },
-        error: () => this.tenantLoading.set(false)
+        error: err => {
+          this.tenantLoading.set(false);
+          this.notifications.callerError(err);
+        }
       });
     } else {
       this.tenantLoading.set(false);
@@ -57,7 +63,10 @@ export class PublicHomePageComponent implements OnInit {
     this.switching.set(true);
     this.authService.switchTenant().subscribe({
       next: () => { window.location.href = '/'; },
-      error: () => this.switching.set(false)
+      error: err => {
+        this.switching.set(false);
+        this.notifications.callerError(err);
+      }
     });
   }
 
@@ -67,7 +76,10 @@ export class PublicHomePageComponent implements OnInit {
     this.disabling.set(true);
     this.tennantService.delete(t.id).subscribe({
       next: () => { window.location.href = '/'; },
-      error: () => this.disabling.set(false)
+      error: err => {
+        this.disabling.set(false);
+        this.notifications.callerError(err);
+      }
     });
   }
 

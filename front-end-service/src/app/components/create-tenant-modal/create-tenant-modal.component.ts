@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, signal } from '@angular/core';
+import { isHandledByCaller } from '../../services/http-error';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TennantService } from '../../services/tennant.service';
@@ -49,7 +50,9 @@ export class CreateTenantModalComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err?.error?.message ?? 'Failed to create tenant. Please try again.');
+        if (isHandledByCaller(err)) {
+          this.error.set(err?.error?.message ?? 'Failed to create tenant. Please try again.');
+        }
       }
     });
   }

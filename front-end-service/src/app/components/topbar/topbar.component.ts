@@ -1,4 +1,5 @@
-import {Component, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import {AuthService} from "../../services/auth.service";
 import {CommonModule} from "@angular/common";
 import {RouterLink, RouterLinkActive} from "@angular/router";
@@ -18,6 +19,8 @@ export class TopbarComponent {
   tenantLoading = signal(true);
   switching = signal(false);
 
+  private notifications = inject(NotificationService);
+
   constructor(private authService: AuthService, private tennantService: TennantService) {}
 
   isPublicPage(): boolean {
@@ -32,7 +35,10 @@ export class TopbarComponent {
     this.switching.set(true);
     this.authService.switchTenant().subscribe({
       next: () => { window.location.href = '/'; },
-      error: () => this.switching.set(false)
+      error: err => {
+        this.switching.set(false);
+        this.notifications.callerError(err);
+      }
     });
   }
 

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { isHandledByCaller } from '../../services/http-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
@@ -40,7 +41,9 @@ export class ResetPasswordComponent implements OnInit {
         setTimeout(() => this.router.navigate(['/login']), 3000);
       },
       error: err => {
-        this.error = err.error?.message || 'Не вдалося змінити пароль';
+        if (isHandledByCaller(err)) {
+          this.error = err.error?.message || 'Не вдалося змінити пароль';
+        }
       }
     });
   }

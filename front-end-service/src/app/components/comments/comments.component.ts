@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, Input, OnInit} from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import { CommentService } from '../../services/comment.service';
 import {CommonModule} from "@angular/common";
 import {FormsModule} from "@angular/forms";
@@ -25,6 +26,8 @@ export class CommentsComponent implements OnInit {
   comments: any[] = [];
   newComment = '';
 
+  private notifications = inject(NotificationService);
+
   constructor(private commentService: CommentService) {}
 
   ngOnInit() {
@@ -37,9 +40,12 @@ export class CommentsComponent implements OnInit {
 
   add() {
     this.commentService.addComment(this.taskId, this.newComment)
-    .subscribe(() => {
-      this.newComment = '';
-      this.loadComments();
+    .subscribe({
+      next: () => {
+        this.newComment = '';
+        this.loadComments();
+      },
+      error: err => this.notifications.callerError(err)
     });
   }
 }

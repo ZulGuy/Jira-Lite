@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output, input, signal, effect } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, input, signal, effect } from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import {ProjectUserService} from "../../services/project-user.service";
 import {ProjectRole} from "../../types/api.types";
 import {ProjectUserDTO} from "../../types/api.types";
@@ -22,6 +23,8 @@ export class RoleModalComponent {
   selectedRole: ProjectRole;
   displayedRoles = signal<ProjectRole[]>([]);
 
+  private notifications = inject(NotificationService);
+
   constructor(private projectUserService: ProjectUserService) {
     effect(() => {
       this.displayedRoles.set(this.user().roles ? this.user().roles : []);
@@ -31,9 +34,12 @@ export class RoleModalComponent {
   removeRole(role: ProjectRole) {
     const remaining = this.displayedRoles().filter(r => r !== role);
     this.projectUserService.updateRoles(this.projectId, this.user().id, remaining)
-      .subscribe(() => {
-        this.displayedRoles.set(remaining);
-        this.rolesChanged.emit();
+      .subscribe({
+        next: () => {
+          this.displayedRoles.set(remaining);
+          this.rolesChanged.emit();
+        },
+        error: err => this.notifications.callerError(err)
       });
   }
 
@@ -41,9 +47,12 @@ export class RoleModalComponent {
     if (this.selectedRole) {
       const updated = [...this.displayedRoles(), this.selectedRole];
       this.projectUserService.updateRoles(this.projectId, this.user().id, updated)
-        .subscribe(() => {
-          this.displayedRoles.set(updated);
-          this.rolesChanged.emit();
+        .subscribe({
+          next: () => {
+            this.displayedRoles.set(updated);
+            this.rolesChanged.emit();
+          },
+          error: err => this.notifications.callerError(err)
         });
       this.selectedRole = null;
     }

@@ -1,4 +1,5 @@
-import {Component, ElementRef, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {Component, ElementRef, inject, OnInit, QueryList, ViewChildren} from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import { CdkDragDrop, moveItemInArray, transferArrayItem, DragDropModule } from '@angular/cdk/drag-drop';
 import { ProjectService } from '../../services/project.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -34,6 +35,8 @@ export class MainViewComponent implements OnInit {
 
   showCreateTaskModal = false;
   currentUserId: number;
+
+  private notifications = inject(NotificationService);
 
   constructor(
     private projectService: ProjectService,
@@ -84,7 +87,8 @@ export class MainViewComponent implements OnInit {
           }
         }
       },
-      error: () => {
+      error: err => {
+        this.notifications.callerError(err);
         task.status = oldStatus;
         transferArrayItem(
           event.container.data,
@@ -148,7 +152,8 @@ export class MainViewComponent implements OnInit {
           column.tasks.push(createdTask);
         }
         this.showCreateTaskModal = false;
-      }
+      },
+      error: err => this.notifications.callerError(err)
     });
   }
 

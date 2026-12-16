@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_ERROR_TOAST } from './http-error';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 import { ProjectUserDTO, ProjectRole } from '../types/api.types';
@@ -10,9 +11,10 @@ export class ProjectUserService {
 
   constructor(private http: HttpClient) {}
 
-  getProjectUsers(projectId: number): Observable<ProjectUserDTO[]> {
+  getProjectUsers(projectId: number, silent = false): Observable<ProjectUserDTO[]> {
     return this.http.get<ProjectUserDTO[]>(
-      `${this.api}/${projectId}/users`
+      `${this.api}/${projectId}/users`,
+      silent ? { context: new HttpContext().set(SKIP_ERROR_TOAST, true) } : {}
     );
   }
 

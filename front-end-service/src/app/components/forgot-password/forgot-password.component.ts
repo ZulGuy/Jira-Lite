@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { isHandledByCaller } from '../../services/http-error';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -21,7 +22,11 @@ export class ForgotPasswordComponent {
   submit() {
     this.authService.forgotPassword(this.email).subscribe({
       next: () => this.success = true,
-      error: err => this.error = err.error || 'Сталась помилка. Спробуйте ще раз.'
+      error: err => {
+        if (isHandledByCaller(err)) {
+          this.error = err.error || 'Сталась помилка. Спробуйте ще раз.';
+        }
+      }
     });
   }
 }

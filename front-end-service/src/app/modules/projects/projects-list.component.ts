@@ -1,4 +1,5 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, inject, OnInit } from "@angular/core";
+import { NotificationService } from "../../services/notification.service";
 import { Router } from "@angular/router";
 import { ProjectService } from '../../services/project.service';
 import { RecentProjectService } from '../../services/recent-project.service';
@@ -16,6 +17,8 @@ import {CreateProjectModalComponent} from "../../components/create-project-modal
 export class ProjectsListComponent implements OnInit {
   projects: ProjectDTO[] = [];
   showCreateProjectModal = false;
+
+  private notifications = inject(NotificationService);
 
   constructor(
     private projectService: ProjectService,
@@ -43,8 +46,9 @@ export class ProjectsListComponent implements OnInit {
 
     if (name) {
       this.projectService.createProject({ name, description: description || '' })
-      .subscribe(() => {
-        this.projectService.getAll().subscribe(data => this.projects = data);
+      .subscribe({
+        next: () => this.projectService.getAll().subscribe(data => this.projects = data),
+        error: err => this.notifications.callerError(err)
       });
     }
   }
@@ -53,16 +57,18 @@ export class ProjectsListComponent implements OnInit {
     event.stopPropagation();
 
     if (confirm(`Ви дійсно хочете видалити проєкт "${project.name}"?`)) {
-      this.projectService.deleteProject(project.id).subscribe(() => {
-        this.projects = this.projects.filter(p => p.id !== project.id);
+      this.projectService.deleteProject(project.id).subscribe({
+        next: () => this.projects = this.projects.filter(p => p.id !== project.id),
+        error: err => this.notifications.callerError(err)
       });
     }
   }
 
   handleProjectCreated(event: { name: string, description: string }) {
     this.projectService.createProject({ name: event.name, description: event.description })
-    .subscribe(() => {
-      this.projectService.getAll().subscribe(data => this.projects = data);
+    .subscribe({
+      next: () => this.projectService.getAll().subscribe(data => this.projects = data),
+      error: err => this.notifications.callerError(err)
     });
   }
 

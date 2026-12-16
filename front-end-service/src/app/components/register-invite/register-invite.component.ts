@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import {environment} from "../../../environments/environment";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
+import {isHandledByCaller} from "../../services/http-error";
 import Swal from "sweetalert2";
 
 @Component({
@@ -34,7 +35,11 @@ export class RegisterInviteComponent implements OnInit {
     this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user)
     .subscribe({
       next: () => Swal.fire({text: 'Успішно!', icon: 'success'}),
-      error: err => Swal.fire({text: err.error || 'Помилка', icon: 'error'})
+      error: err => {
+        if (isHandledByCaller(err)) {
+          Swal.fire({text: err.error || 'Помилка', icon: 'error'});
+        }
+      }
     });
   }
 }

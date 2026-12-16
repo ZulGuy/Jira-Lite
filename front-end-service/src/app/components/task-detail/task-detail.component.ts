@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { NotificationService } from '../../services/notification.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TaskService } from '../../services/task.service';
 import { UserService } from '../../services/user.service';
@@ -24,6 +25,8 @@ export class TaskDetailComponent implements OnInit {
   newComment = '';
   canEdit = false;
   projectId: number;
+
+  private notifications = inject(NotificationService);
 
   constructor(
     private route: ActivatedRoute,
@@ -77,23 +80,28 @@ export class TaskDetailComponent implements OnInit {
 
   save() {
     this.taskService.updateTask(this.task).subscribe({
-      next: () => Swal.fire('Збережено!')
+      next: () => Swal.fire('Збережено!'),
+      error: err => this.notifications.callerError(err)
     });
   }
 
   addComment() {
     if (!this.newComment.trim()) return;
     this.commentService.addCommentToTask(this.taskId, this.newComment)
-    .subscribe(() => {
-      this.newComment = '';
-      this.loadComments();
+    .subscribe({
+      next: () => {
+        this.newComment = '';
+        this.loadComments();
+      },
+      error: err => this.notifications.callerError(err)
     });
   }
 
   deleteComment(id: number) {
     if (confirm('Ви впевнені, що хочете видалити цей коментар?')) {
-      this.commentService.deleteComment(this.taskId, id).subscribe(() => {
-        this.loadComments();
+      this.commentService.deleteComment(this.taskId, id).subscribe({
+        next: () => this.loadComments(),
+        error: err => this.notifications.callerError(err)
       });
     }
   }
@@ -101,8 +109,9 @@ export class TaskDetailComponent implements OnInit {
   editComment(comment: CommentDTO) {
     const updated = prompt('Редагувати коментар:', comment.description);
     if (updated !== null) {
-      this.commentService.updateComment(this.taskId, { ...comment, description: updated }).subscribe(() => {
-        this.loadComments();
+      this.commentService.updateComment(this.taskId, { ...comment, description: updated }).subscribe({
+        next: () => this.loadComments(),
+        error: err => this.notifications.callerError(err)
       });
     }
   }

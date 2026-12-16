@@ -4,7 +4,7 @@ import {Router, RouterLink} from "@angular/router";
 import {FormsModule} from "@angular/forms";
 import {CommonModule} from "@angular/common";
 import Swal from "sweetalert2";
-import {isHandledByCaller} from "../../services/error.interceptor";
+import {isHandledByCaller} from "../../services/http-error";
 
 @Component({
   standalone: true,
@@ -28,6 +28,7 @@ export class RegisterComponent {
         setTimeout(() => this.router.navigate(['/login']), 100); // ← тестова затримка
       },
       error: err => {
+        // The error interceptor has already shown a toast for everything else.
         if (!isHandledByCaller(err)) {
           return;
         }
