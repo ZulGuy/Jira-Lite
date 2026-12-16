@@ -24,11 +24,10 @@ class CommonExceptionHandlerTests {
   @Test
   void badRequestReturnsMessageOnly() {
     ResponseEntity<Object> response =
-        handler.handleIllegalArgumentException(
-            new IllegalArgumentException("Невалідний токен"), null);
+        handler.handleIllegalArgumentException(new IllegalArgumentException("Invalid token"), null);
 
     assertThat(response.getStatusCode().value()).isEqualTo(400);
-    assertThat(response.getBody()).isEqualTo(Map.of("message", "Невалідний токен"));
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Invalid token"));
   }
 
   @Test

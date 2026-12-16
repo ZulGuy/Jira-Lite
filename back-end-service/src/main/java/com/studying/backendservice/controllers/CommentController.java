@@ -43,7 +43,7 @@ public class CommentController {
                   dto.setId(comment.getId());
                   dto.setDescription(comment.getDescription());
                   dto.setAuthorName(
-                      comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
+                      comment.getAuthorName() != null ? comment.getAuthorName() : "Anonymous");
                   return dto;
                 })
             .toList());

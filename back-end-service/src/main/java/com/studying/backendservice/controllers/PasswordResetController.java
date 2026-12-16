@@ -33,7 +33,7 @@ public class PasswordResetController {
         .body(
             new HashMap<>() {
               {
-                put("message", "Пароль змінено успішно.");
+                put("message", "Password reset link sent.");
               }
             });
   }
@@ -45,7 +45,7 @@ public class PasswordResetController {
         .body(
             new HashMap<>() {
               {
-                put("message", "Пароль змінено успішно.");
+                put("message", "Password changed successfully.");
               }
             });
   }

@@ -24,38 +24,38 @@ public class EmailService {
 
   @Async
   public void sendTaskCreatedNotification(TaskDTO task, String to) {
-    String subject = "Ваша задача створена";
+    String subject = "Your task has been created";
     String link = "http://localhost:4200/task/" + task.getId();
     String html =
-        "<h3>Ваша задача створена</h3>"
-            + "<p>Назва: <b>"
+        "<h3>Your task has been created</h3>"
+            + "<p>Summary: <b>"
             + task.getSummary()
             + "</b></p>"
-            + "<p>Опис: "
+            + "<p>Description: "
             + task.getDescription()
             + "</p>"
             + "<p><a href=\""
             + link
-            + "\">Відкрити задачу</a></p>";
+            + "\">Open task</a></p>";
 
     sendHtmlEmail(to, subject, html);
   }
 
   @Async
   public void sendNewCommentNotification(TaskDTO task, CommentDTO comment, String to) {
-    String subject = "Новий коментар до задачі";
+    String subject = "New comment on your task";
     String link = "http://localhost:4200/task/" + task.getId();
     String html =
-        "<h3>Новий коментар до вашої задачі</h3>"
+        "<h3>New comment on your task</h3>"
             + "<p><b>"
             + comment.getAuthorName()
-            + "</b> написав:</p>"
+            + "</b> wrote:</p>"
             + "<blockquote>"
             + comment.getDescription()
             + "</blockquote>"
             + "<p><a href=\""
             + link
-            + "\">Переглянути задачу</a></p>";
+            + "\">View task</a></p>";
 
     sendHtmlEmail(to, subject, html);
   }
@@ -72,7 +72,7 @@ public class EmailService {
 
       mailSender.send(message);
     } catch (MessagingException e) {
-      log.info("Помилка при надсиланні листа: {}", e.getMessage());
+      log.info("Failed to send email: {}", e.getMessage());
     }
   }
 }

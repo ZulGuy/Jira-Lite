@@ -34,7 +34,7 @@ public class InvitationController {
     } catch (Exception e) {
       return ResponseEntity.badRequest().body(e.getMessage());
     }
-    return ResponseEntity.ok("Запрошення надіслано");
+    return ResponseEntity.ok("Invitation sent");
   }
 
   @GetMapping("/validate")
@@ -46,7 +46,7 @@ public class InvitationController {
   public ResponseEntity<?> register(
       @RequestParam String token, @RequestBody InviteRegisterRequest payload) {
     if (!invitationService.validateToken(token)) {
-      return ResponseEntity.badRequest().body("Невалідний або використаний токен");
+      return ResponseEntity.badRequest().body("Invalid or already used token");
     }
 
     String email = invitationService.getEmailByToken(token);
@@ -57,6 +57,6 @@ public class InvitationController {
     userService.register(email, payload.getName(), payload.getPassword(), tennant);
     invitationService.markUsed(token);
 
-    return ResponseEntity.ok("Користувача створено");
+    return ResponseEntity.ok("User created");
   }
 }

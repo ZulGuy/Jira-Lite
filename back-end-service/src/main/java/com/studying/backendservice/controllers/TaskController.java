@@ -60,7 +60,7 @@ public class TaskController {
                   c.setId(comment.getId());
                   c.setDescription(comment.getDescription());
                   c.setAuthorName(
-                      comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
+                      comment.getAuthorName() != null ? comment.getAuthorName() : "Anonymous");
                   return c;
                 })
             .toList());

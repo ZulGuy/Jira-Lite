@@ -1,23 +1,23 @@
--- 1. Створюємо нового користувача (для другого датасоурсу)
+-- 1. Create a new user (for the second datasource)
 CREATE USER public_user WITH PASSWORD 'public';
 
--- 2. Примусово фіксуємо його лише на дефолтній схемі public
+-- 2. Pin it to the default public schema
 ALTER USER public_user SET search_path TO public;
 GRANT CREATE ON DATABASE jira_lite TO public_user;
 
--- 3. МАГІЯ ДЛЯ МАЙБУТНІХ СХЕМ:
--- За замовчуванням у Postgres нові схеми доступні для ролі PUBLIC (куди входять усі юзери).
--- Ми змінюємо налаштування за замовчуванням (Default Privileges):
--- Будь-яка схема, яку в майбутньому створить ваш головний користувач (наприклад, user1 / liquibase),
--- буде ЗАБОРОНЕНА для secondary_user.
+-- 3. Protect future tenant schemas:
+-- By default new schemas in Postgres are accessible to the PUBLIC role (which includes every user).
+-- Change the default privileges:
+-- any schema created in the future by the main user (for example user1 / liquibase)
+-- will be denied to public_user.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE ALL ON SCHEMAS FROM public_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE ALL ON TABLES FROM public_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE ALL ON SEQUENCES FROM public_user;
 
--- 4. ЗАХИСТ ДЛЯ ІСНУЮЧИХ СХЕМ (якщо вони вже є в бд, окрім public)
--- Забираємо права на системну схему-шаблон (якщо раптом десь затесалася)
+-- 4. Protect existing schemas (if any exist in the database besides public)
+-- Revoke privileges on the schema first, in case any were granted by accident
 REVOKE ALL PRIVILEGES ON SCHEMA public FROM public_user;
--- Повертаємо права суто на роботу в public, щоб він міг там читати/писати
+-- Grant back only what is needed to read and write in public
 GRANT USAGE, CREATE ON SCHEMA public TO public_user;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO public_user;

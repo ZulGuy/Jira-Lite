@@ -37,10 +37,10 @@ public class InvitationService {
     if (userRepository.existsByEmail(email)
         && userRepository.findByEmail(email).isPresent()
         && !userRepository.findByEmail(email).get().getTenant().equals("public")) {
-      throw new IllegalStateException("Користувач з таким email вже зареєстрований.");
+      throw new IllegalStateException("A user with this email is already registered.");
     }
     if (tokenRepo.existsByEmailAndUsedFalse(email)) {
-      throw new IllegalArgumentException("Запрошення вже було надіслано");
+      throw new IllegalArgumentException("An invitation has already been sent");
     }
 
     String token = UUID.randomUUID().toString();
@@ -56,15 +56,15 @@ public class InvitationService {
     String link = "http://localhost:80/register-invite?token=" + token;
 
     String html =
-        "<h3>Запрошення до системи</h3>"
-            + "<p>Для завершення реєстрації перейдіть за посиланням:</p>"
+        "<h3>You have been invited</h3>"
+            + "<p>Follow the link to complete your registration:</p>"
             + "<a href=\""
             + link
             + "\">"
             + link
             + "</a>";
 
-    sendHtmlEmail(email, "Запрошення до системи", html);
+    sendHtmlEmail(email, "You have been invited", html);
     TenantContext.setTenantId(currentTenant);
   }
 
@@ -87,7 +87,7 @@ public class InvitationService {
         tokenRepo
             .findByToken(token)
             .map(InvitationToken::getEmail)
-            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+            .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
     TenantContext.setTenantId(currentTenant);
     return email;
   }
@@ -99,7 +99,7 @@ public class InvitationService {
         tokenRepo
             .findByToken(token)
             .map(InvitationToken::getTennant)
-            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+            .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
     TenantContext.setTenantId(currentTenant);
     return tenant;
   }
@@ -110,7 +110,7 @@ public class InvitationService {
     InvitationToken invitation =
         tokenRepo
             .findByToken(token)
-            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+            .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
     invitation.setUsed(true);
     tokenRepo.save(invitation);
     TenantContext.setTenantId(currentTenant);
@@ -125,7 +125,7 @@ public class InvitationService {
       helper.setText(htmlContent, true);
       mailSender.send(message);
     } catch (Exception e) {
-      log.info("Помилка при надсиланні запрошення: {}", e.getMessage());
+      log.info("Failed to send invitation: {}", e.getMessage());
     }
   }
 }

@@ -57,12 +57,12 @@ public class SecurityService {
   }
 
   public boolean canManageProject(int projectId, User principal) {
-    // 1. Системний адміністратор (User.getRole() == ADMIN)
+    // 1. System administrator (User.getRole() == ADMIN)
     if (principal.getRole().name().equals("ROLE_ADMIN")) {
       return true;
     }
 
-    // 2. Проектна роль ADMIN
+    // 2. Project role ADMIN
     return projectUserRepository
         .findByProjectIdAndUserId(projectId, principal.getId())
         .map(pu -> pu.getRoles().contains(ProjectRole.ADMIN))
@@ -70,12 +70,12 @@ public class SecurityService {
   }
 
   public boolean canManageProjectOverload(int id, User principal) {
-    // 1. Системний адміністратор (User.getRole() == ADMIN)
+    // 1. System administrator (User.getRole() == ADMIN)
     if (principal.getRole().name().equals("ROLE_ADMIN")) {
       return true;
     }
 
-    // 2. Проектна роль ADMIN
+    // 2. Project role ADMIN
     return projectUserRepository
         .findByProjectIdAndUserId(id, principal.getId())
         .map(pu -> pu.getRoles().contains(ProjectRole.ADMIN))
@@ -83,12 +83,12 @@ public class SecurityService {
   }
 
   public boolean canAccessProject(int projectId, User principal) {
-    // 1. Системний адміністратор (User.getRole() == ADMIN)
+    // 1. System administrator (User.getRole() == ADMIN)
     if (principal.getRole().name().equals("ROLE_ADMIN")) {
       return true;
     }
 
-    // 2. Проектна роль ADMIN
+    // 2. Project role ADMIN
     return projectUserRepository
         .findByProjectIdAndUserId(projectId, principal.getId())
         .map(
