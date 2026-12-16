@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { InviteUserComponent } from './invite-user.component';
 
@@ -8,7 +11,8 @@ describe('InviteUserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ InviteUserComponent ]
+      imports: [ InviteUserComponent ],
+      providers: [ provideHttpClient(), provideHttpClientTesting(), provideRouter([]) ]
     })
     .compileComponents();
   });

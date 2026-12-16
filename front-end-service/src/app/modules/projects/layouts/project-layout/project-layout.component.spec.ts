@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { ProjectLayoutComponent } from './project-layout.component';
 
@@ -8,7 +11,8 @@ describe('ProjectLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ProjectLayoutComponent ]
+      imports: [ ProjectLayoutComponent ],
+      providers: [ provideHttpClient(), provideHttpClientTesting(), provideRouter([]) ]
     })
     .compileComponents();
   });

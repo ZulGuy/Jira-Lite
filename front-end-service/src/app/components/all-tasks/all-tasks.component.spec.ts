@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { AllTasksComponent } from './all-tasks.component';
 
@@ -8,7 +11,8 @@ describe('AllTasksComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AllTasksComponent ]
+      imports: [ AllTasksComponent ],
+      providers: [ provideHttpClient(), provideHttpClientTesting(), provideRouter([]) ]
     })
     .compileComponents();
   });

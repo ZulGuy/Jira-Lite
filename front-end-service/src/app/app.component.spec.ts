@@ -1,31 +1,37 @@
-mport { TestBed } from '@angular/core/testing';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [
-        AppComponent
-      ],
-    }).compileComponents();
+  let events: Subject<NavigationEnd>;
+  let app: AppComponent;
+
+  const navigateTo = (url: string) => events.next(new NavigationEnd(1, url, url));
+
+  beforeEach(() => {
+    events = new Subject<NavigationEnd>();
+    app = new AppComponent({ events } as unknown as Router);
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  it('shows the topbar before the first navigation', () => {
+    expect(app.showTopbar).toBeTrue();
   });
 
-  it(`should have as title 'kanban-board-fronts-angular'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('kanban-board-fronts-angular');
+  it('shows the topbar on application pages', () => {
+    navigateTo('/home');
+    expect(app.showTopbar).toBeTrue();
   });
 
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('kanban-board-fronts-angular app is running!');
+  it('hides the topbar on authentication pages', () => {
+    ['/login', '/register', '/forgot-password', '/reset-password?token=t', '/register-invite'].forEach(url => {
+      navigateTo(url);
+      expect(app.showTopbar).withContext(url).toBeFalse();
+    });
+  });
+
+  it('shows the topbar again after leaving an authentication page', () => {
+    navigateTo('/login');
+    navigateTo('/home');
+    expect(app.showTopbar).toBeTrue();
   });
 });
