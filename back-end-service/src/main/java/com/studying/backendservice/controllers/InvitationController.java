@@ -29,11 +29,7 @@ public class InvitationController {
   @PostMapping("/send")
   @PreAuthorize("@securityService.haveAdminAccess(principal)")
   public ResponseEntity<?> send(@RequestParam String email) {
-    try {
-      invitationService.sendInvitation(email);
-    } catch (Exception e) {
-      return ResponseEntity.badRequest().body(e.getMessage());
-    }
+    invitationService.sendInvitation(email);
     return ResponseEntity.ok("Invitation sent");
   }
 
