@@ -18,12 +18,12 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(EntityNotFoundException.class)
   public ResponseEntity<Object> handleEntityNotFoundException(Exception ex, WebRequest request) {
-    return ResponseEntity.status(404).body(message(ex));
+    return ResponseEntity.status(404).body(message(ex, "Not found"));
   }
 
   @ExceptionHandler(AccessDeniedException.class)
   public ResponseEntity<Object> handleAccessDeniedException(Exception ex, WebRequest request) {
-    return ResponseEntity.status(403).body(message(ex));
+    return ResponseEntity.status(403).body(message(ex, "Access denied"));
   }
 
   // Thrown by @PreAuthorize; without this handler the catch-all below turns a denial into a 500.
@@ -34,7 +34,7 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity<Object> handleIllegalArgumentException(Exception ex, WebRequest request) {
-    return ResponseEntity.badRequest().body(message(ex));
+    return ResponseEntity.badRequest().body(message(ex, "Bad request"));
   }
 
   @ExceptionHandler(Exception.class)
@@ -43,7 +43,8 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.internalServerError().body(Map.of("message", "Internal server error"));
   }
 
-  private static Map<String, String> message(Exception ex) {
-    return Map.of("message", String.valueOf(ex.getMessage()));
+  private static Map<String, String> message(Exception ex, String fallback) {
+    String text = ex.getMessage();
+    return Map.of("message", text == null || text.isBlank() ? fallback : text);
   }
 }

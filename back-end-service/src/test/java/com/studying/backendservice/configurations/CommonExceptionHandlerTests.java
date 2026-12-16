@@ -49,4 +49,24 @@ class CommonExceptionHandlerTests {
     assertThat(response.getStatusCode().value()).isEqualTo(500);
     assertThat(response.getBody()).isEqualTo(Map.of("message", "Internal server error"));
   }
+
+  @Test
+  void missingMessageFallsBackToFixedText() {
+    assertThat(handler.handleEntityNotFoundException(new EntityNotFoundException(), null).getBody())
+        .isEqualTo(Map.of("message", "Not found"));
+    assertThat(
+            handler.handleIllegalArgumentException(new IllegalArgumentException(), null).getBody())
+        .isEqualTo(Map.of("message", "Bad request"));
+    assertThat(handler.handleAccessDeniedException(new AccessDeniedException(null), null).getBody())
+        .isEqualTo(Map.of("message", "Access denied"));
+  }
+
+  @Test
+  void blankMessageFallsBackToFixedText() {
+    assertThat(
+            handler
+                .handleIllegalArgumentException(new IllegalArgumentException("  "), null)
+                .getBody())
+        .isEqualTo(Map.of("message", "Bad request"));
+  }
 }
