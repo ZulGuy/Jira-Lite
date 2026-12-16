@@ -27,7 +27,9 @@ public class ProjectUserServiceImpl implements ProjectUserService {
   private final ProjectUserRepository projectUserRepository;
 
   @Autowired
-  public ProjectUserServiceImpl(ProjectRepository projectRepository, UserRepository userRepository,
+  public ProjectUserServiceImpl(
+      ProjectRepository projectRepository,
+      UserRepository userRepository,
       ProjectUserRepository projectUserRepository) {
     this.projectUserRepository = projectUserRepository;
     this.userRepository = userRepository;
@@ -47,10 +49,14 @@ public class ProjectUserServiceImpl implements ProjectUserService {
     if (projectUserRepository.existsByUserIdAndProjectId(dto.userId(), projectId)) {
       throw new IllegalStateException("User was already added to the project.");
     }
-    Project project = projectRepository.findById(projectId)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found: " + projectId));
-    User user = userRepository.findById(dto.userId())
-        .orElseThrow(() -> new EntityNotFoundException("User not found: " + dto.userId()));
+    Project project =
+        projectRepository
+            .findById(projectId)
+            .orElseThrow(() -> new EntityNotFoundException("Project not found: " + projectId));
+    User user =
+        userRepository
+            .findById(dto.userId())
+            .orElseThrow(() -> new EntityNotFoundException("User not found: " + dto.userId()));
     ProjectUser pu = new ProjectUser(project, user, dto.roles());
     projectUserRepository.save(pu);
   }
@@ -58,8 +64,13 @@ public class ProjectUserServiceImpl implements ProjectUserService {
   @Override
   @Transactional
   public void updateRoles(int projectId, int userId, UpdateProjectRolesDTO dto) {
-    ProjectUser pu = projectUserRepository.findByProjectIdAndUserId(projectId, userId)
-        .orElseThrow(() -> new EntityNotFoundException("No such project user: " + projectId + ", " + userId));
+    ProjectUser pu =
+        projectUserRepository
+            .findByProjectIdAndUserId(projectId, userId)
+            .orElseThrow(
+                () ->
+                    new EntityNotFoundException(
+                        "No such project user: " + projectId + ", " + userId));
 
     Set<ProjectRole> newRoles = dto.getRoles() != null ? dto.getRoles() : new java.util.HashSet<>();
 
@@ -71,7 +82,6 @@ public class ProjectUserServiceImpl implements ProjectUserService {
     }
   }
 
-
   @Override
   public void removeUserFromProject(int projectId, int userId) {
     projectUserRepository.deleteByProjectIdAndUserId(projectId, userId);
@@ -79,7 +89,7 @@ public class ProjectUserServiceImpl implements ProjectUserService {
 
   private ProjectUserDTO toDto(ProjectUser pu) {
     User u = pu.getUser();
-    return new ProjectUserDTO(pu.getRoles(), u.isEnabled(), u.getEmail()
-        ,u.getUsername(),u.getId());
+    return new ProjectUserDTO(
+        pu.getRoles(), u.isEnabled(), u.getEmail(), u.getUsername(), u.getId());
   }
 }

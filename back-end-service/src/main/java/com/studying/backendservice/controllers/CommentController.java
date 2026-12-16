@@ -28,21 +28,25 @@ public class CommentController {
 
   @PreAuthorize("@securityService.isAdminOrEditorByTaskId(#taskId)")
   @PostMapping("/tasks/{taskId}")
-  public ResponseEntity<CommentDTO> addComment(@RequestBody CommentDTO dto, @PathVariable int taskId) {
+  public ResponseEntity<CommentDTO> addComment(
+      @RequestBody CommentDTO dto, @PathVariable int taskId) {
     return ResponseEntity.ok(commentService.addComment(dto, taskId));
   }
 
   @GetMapping("/tasks/{taskId}")
   public ResponseEntity<List<CommentDTO>> getComments(@PathVariable int taskId) {
     return ResponseEntity.ok(
-        commentService.getCommentsForTask(taskId).stream().map(comment -> {
-          CommentDTO dto = new CommentDTO();
-          dto.setId(comment.getId());
-          dto.setDescription(comment.getDescription());
-          dto.setAuthorName(comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
-          return dto;
-        }).toList()
-    );
+        commentService.getCommentsForTask(taskId).stream()
+            .map(
+                comment -> {
+                  CommentDTO dto = new CommentDTO();
+                  dto.setId(comment.getId());
+                  dto.setDescription(comment.getDescription());
+                  dto.setAuthorName(
+                      comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
+                  return dto;
+                })
+            .toList());
   }
 
   @PreAuthorize("@securityService.isAdminOrEditorByCommentId(#id)")
@@ -61,5 +65,4 @@ public class CommentController {
   public ResponseEntity<CommentDTO> getCommentById(@PathVariable int id) {
     return ResponseEntity.ok(commentService.getCommentById(id));
   }
-
 }

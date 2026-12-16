@@ -26,8 +26,10 @@ public class TaskServiceImpl implements TaskService {
   private final UserRepository userRepository;
 
   @Autowired
-  public TaskServiceImpl(TaskRepository taskRepository,
-      ProjectRepository projectRepository, UserRepository userRepository) {
+  public TaskServiceImpl(
+      TaskRepository taskRepository,
+      ProjectRepository projectRepository,
+      UserRepository userRepository) {
     this.taskRepository = taskRepository;
     this.projectRepository = projectRepository;
     this.userRepository = userRepository;
@@ -35,20 +37,29 @@ public class TaskServiceImpl implements TaskService {
 
   @Override
   public TaskDTO createTask(TaskDTO task) {
-    Project project = projectRepository.findById(task.getProjectId()).orElseThrow(
-        () -> new EntityNotFoundException("Project not found")
-    );
+    Project project =
+        projectRepository
+            .findById(task.getProjectId())
+            .orElseThrow(() -> new EntityNotFoundException("Project not found"));
     User assignee = null;
     if (task.getAssigneeId() != null) {
-      assignee = userRepository.findById(task.getAssigneeId()).orElseThrow(
-          () -> new EntityNotFoundException("Assignee not found")
-      );
+      assignee =
+          userRepository
+              .findById(task.getAssigneeId())
+              .orElseThrow(() -> new EntityNotFoundException("Assignee not found"));
     }
-    User initiator = userRepository.findById(task.getInitiatorId()).orElseThrow(
-        () -> new EntityNotFoundException("Initiator not found")
-    );
-    Task newTask = new Task(task.getSummary(), task.getDescription(), project, assignee, initiator,
-        task.getStatus());
+    User initiator =
+        userRepository
+            .findById(task.getInitiatorId())
+            .orElseThrow(() -> new EntityNotFoundException("Initiator not found"));
+    Task newTask =
+        new Task(
+            task.getSummary(),
+            task.getDescription(),
+            project,
+            assignee,
+            initiator,
+            task.getStatus());
 
     if (task.getStatus() == null) {
       newTask.setStatus(Status.TODO);
@@ -59,17 +70,18 @@ public class TaskServiceImpl implements TaskService {
   @Override
   @Transactional(readOnly = true)
   public List<TaskDTO> getTasksForProject(int projectId) {
-    Project project = projectRepository.findById(projectId)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-    return project.getTasks().stream()
-        .map(this::toDTO)
-        .toList();
+    Project project =
+        projectRepository
+            .findById(projectId)
+            .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+    return project.getTasks().stream().map(this::toDTO).toList();
   }
 
   @Override
   @Transactional(readOnly = true)
   public TaskDTO getTaskById(int id) {
-    return taskRepository.findById(id)
+    return taskRepository
+        .findById(id)
         .map(this::toDTO)
         .orElseThrow(() -> new EntityNotFoundException("Task not found"));
   }
@@ -81,8 +93,10 @@ public class TaskServiceImpl implements TaskService {
 
   @Override
   public TaskDTO updateTask(TaskDTO task) {
-    Task existing = taskRepository.findById(task.getId())
-        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
+    Task existing =
+        taskRepository
+            .findById(task.getId())
+            .orElseThrow(() -> new EntityNotFoundException("Task not found"));
 
     existing.setSummary(task.getSummary());
     existing.setDescription(task.getDescription());
@@ -94,16 +108,18 @@ public class TaskServiceImpl implements TaskService {
     }
 
     if (task.getAssigneeId() != null) {
-      assignee = userRepository.findById(task.getAssigneeId()).orElseThrow(
-          () -> new EntityNotFoundException("Assignee not found")
-      );
+      assignee =
+          userRepository
+              .findById(task.getAssigneeId())
+              .orElseThrow(() -> new EntityNotFoundException("Assignee not found"));
     }
     existing.setAssignee(assignee);
 
     if (task.getInitiatorId() != null) {
-      initiator = userRepository.findById(task.getInitiatorId()).orElseThrow(
-          () -> new EntityNotFoundException("Initiator not found")
-      );
+      initiator =
+          userRepository
+              .findById(task.getInitiatorId())
+              .orElseThrow(() -> new EntityNotFoundException("Initiator not found"));
     }
     existing.setInitiator(initiator);
 
@@ -121,9 +137,7 @@ public class TaskServiceImpl implements TaskService {
     dto.setProjectId(task.getProject().getId());
     dto.setAssigneeId(task.getAssignee() != null ? task.getAssignee().getId() : null);
     dto.setInitiatorId(task.getInitiator() != null ? task.getInitiator().getId() : null);
-    dto.setComments(task.getComments().stream()
-        .map(this::toCommentDto)
-        .toList());
+    dto.setComments(task.getComments().stream().map(this::toCommentDto).toList());
     return dto;
   }
 

@@ -77,4 +77,3 @@ public class InvitationToken {
     this.tennant = tennant;
   }
 }
-

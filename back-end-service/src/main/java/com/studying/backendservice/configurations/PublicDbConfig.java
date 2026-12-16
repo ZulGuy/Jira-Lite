@@ -21,8 +21,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableJpaRepositories(
     basePackages = "com.studying.backendservice.repositories.publicrepos",
     entityManagerFactoryRef = "publicEntityManagerFactory",
-    transactionManagerRef = "publicTransactionManager"
-)
+    transactionManagerRef = "publicTransactionManager")
 public class PublicDbConfig {
 
   @Bean
@@ -34,7 +33,8 @@ public class PublicDbConfig {
   @Bean
   @ConfigurationProperties("spring.datasource.public.hikari")
   public HikariDataSource publicDataSource() {
-    return publicDataSourceProperties().initializeDataSourceBuilder()
+    return publicDataSourceProperties()
+        .initializeDataSourceBuilder()
         .type(HikariDataSource.class)
         .build();
   }
@@ -49,7 +49,8 @@ public class PublicDbConfig {
     properties.put("hibernate.format_sql", true);
     return builder
         .dataSource(publicDataSource())
-        .packages("com.studying.backendservice.entities.publicentities",
+        .packages(
+            "com.studying.backendservice.entities.publicentities",
             "com.studying.backendservice.entities.userentity")
         .persistenceUnit("publicPU")
         .properties(properties)
@@ -58,9 +59,7 @@ public class PublicDbConfig {
 
   @Bean
   public PlatformTransactionManager publicTransactionManager(
-      @Qualifier("publicEntityManagerFactory")
-      EntityManagerFactory entityManagerFactory) {
+      @Qualifier("publicEntityManagerFactory") EntityManagerFactory entityManagerFactory) {
     return new JpaTransactionManager(entityManagerFactory);
   }
-
 }

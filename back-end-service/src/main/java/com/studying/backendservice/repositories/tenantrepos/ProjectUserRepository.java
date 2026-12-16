@@ -15,9 +15,13 @@ import org.springframework.stereotype.Repository;
 public interface ProjectUserRepository extends JpaRepository<ProjectUser, Integer> {
   @EntityGraph(attributePaths = {"roles", "user"})
   List<ProjectUser> findByProjectId(int projectId);
+
   Optional<ProjectUser> findByProjectIdAndUserId(int projectId, int userId);
+
   void deleteByProjectIdAndUserId(int projectId, int userId);
+
   boolean existsByUserIdAndProjectId(int userId, int projectId);
+
   @Modifying
   @Transactional
   @Query("DELETE FROM ProjectUser pu WHERE pu.id = :id")

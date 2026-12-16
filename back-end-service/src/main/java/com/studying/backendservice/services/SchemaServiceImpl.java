@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class SchemaServiceImpl implements SchemaService{
+public class SchemaServiceImpl implements SchemaService {
 
   private final JdbcTemplate jdbcTemplate;
   private final Path SOURCE = Path.of("src/main/resources/schemas.tmp");

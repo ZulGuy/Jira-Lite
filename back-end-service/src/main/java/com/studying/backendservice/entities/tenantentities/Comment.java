@@ -50,7 +50,6 @@ public class Comment {
     return author;
   }
 
-
   public int getId() {
     return id;
   }

@@ -43,7 +43,10 @@ public class ProjectUserController {
 
   @PreAuthorize("@securityService.canManageProject(#projectId, principal)")
   @PutMapping("/{userId}/roles")
-  public void updateRole(@PathVariable int projectId, @PathVariable int userId, @RequestBody UpdateProjectRolesDTO dto) {
+  public void updateRole(
+      @PathVariable int projectId,
+      @PathVariable int userId,
+      @RequestBody UpdateProjectRolesDTO dto) {
     projectUserService.updateRoles(projectId, userId, dto);
   }
 
@@ -52,5 +55,4 @@ public class ProjectUserController {
   public void deleteUser(@PathVariable int projectId, @PathVariable int userId) {
     projectUserService.removeUserFromProject(projectId, userId);
   }
-
 }

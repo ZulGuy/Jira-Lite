@@ -21,12 +21,12 @@ public class ProjectController {
   private final ProjectService projectService;
 
   @Autowired
-  public ProjectController(ProjectService projectService){
+  public ProjectController(ProjectService projectService) {
     this.projectService = projectService;
   }
 
   @GetMapping
-  public List<ProjectDTO> getAll(){
+  public List<ProjectDTO> getAll() {
     return projectService.getAllProjectsForCurrentUser();
   }
 
@@ -53,5 +53,4 @@ public class ProjectController {
   public void deleteProject(@PathVariable int id) {
     projectService.deleteProject(id);
   }
-
 }

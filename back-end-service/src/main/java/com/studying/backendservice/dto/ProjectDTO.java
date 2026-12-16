@@ -6,8 +6,7 @@ public class ProjectDTO {
   private String name;
   private String description;
 
-  public ProjectDTO() {
-  }
+  public ProjectDTO() {}
 
   public int getId() {
     return id;

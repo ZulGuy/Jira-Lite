@@ -29,18 +29,24 @@ public class PasswordResetController {
     String token = resetService.createResetToken(payload.get("email"));
     String resetLink = "http://localhost:80/reset-password?token=" + token;
     emailService.sendHtmlEmail(payload.get("email"), "Reset Password", "Click here: " + resetLink);
-    return ResponseEntity.ok().body(new HashMap<>() {{
-      put("message", "Пароль змінено успішно.");
-    }});
+    return ResponseEntity.ok()
+        .body(
+            new HashMap<>() {
+              {
+                put("message", "Пароль змінено успішно.");
+              }
+            });
   }
 
   @PostMapping("/reset-password")
   public ResponseEntity<?> reset(@RequestBody Map<String, String> payload) {
     resetService.resetPassword(payload.get("token"), payload.get("newPassword"));
-    return ResponseEntity.ok().body(new HashMap<>() {{
-      put("message", "Пароль змінено успішно.");
-    }});
-
+    return ResponseEntity.ok()
+        .body(
+            new HashMap<>() {
+              {
+                put("message", "Пароль змінено успішно.");
+              }
+            });
   }
 }
-

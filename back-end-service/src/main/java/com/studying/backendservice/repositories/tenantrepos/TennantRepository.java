@@ -8,5 +8,4 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TennantRepository extends JpaRepository<Tennant, Integer> {
   Optional<Tennant> findByName(String name);
-
 }

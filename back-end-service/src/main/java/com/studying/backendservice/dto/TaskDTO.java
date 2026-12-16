@@ -49,7 +49,6 @@ public class TaskDTO {
     return assigneeId;
   }
 
-
   public Integer getInitiatorId() {
     return initiatorId;
   }
@@ -78,4 +77,3 @@ public class TaskDTO {
     this.comments = comments;
   }
 }
-

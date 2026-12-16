@@ -10,9 +10,10 @@ import org.springframework.stereotype.Repository;
 public interface CommentRepository extends JpaRepository<Comment, Integer> {
   @EntityGraph(attributePaths = {"author", "task"})
   List<Comment> findByTaskId(int id);
+
   @EntityGraph(attributePaths = {"author", "task"})
   void deleteById(int id);
+
   @EntityGraph(attributePaths = {"author", "task"})
   void deleteAllByTaskId(int id);
-
 }

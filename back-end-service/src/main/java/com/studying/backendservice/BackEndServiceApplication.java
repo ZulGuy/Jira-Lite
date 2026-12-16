@@ -14,7 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @Slf4j
 @EnableMethodSecurity
 @EntityScan("com.studying.backendservice.entities")
-@SpringBootApplication(exclude = { SecurityAutoConfiguration.class})
+@SpringBootApplication(exclude = {SecurityAutoConfiguration.class})
 @EnableAsync
 public class BackEndServiceApplication {
 

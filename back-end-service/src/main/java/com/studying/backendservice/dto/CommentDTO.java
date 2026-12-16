@@ -29,4 +29,3 @@ public class CommentDTO {
     this.authorName = authorName;
   }
 }
-

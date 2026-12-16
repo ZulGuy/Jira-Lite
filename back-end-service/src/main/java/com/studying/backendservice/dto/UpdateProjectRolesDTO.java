@@ -7,8 +7,7 @@ public class UpdateProjectRolesDTO {
 
   private Set<ProjectRole> roles;
 
-  public UpdateProjectRolesDTO() {
-  }
+  public UpdateProjectRolesDTO() {}
 
   public Set<ProjectRole> getRoles() {
     return roles;

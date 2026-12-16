@@ -13,8 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SchemaMultiTenantConnectionProvider implements MultiTenantConnectionProvider<String> {
 
-  @Autowired
-  private final DataSource dataSource;
+  @Autowired private final DataSource dataSource;
 
   @Autowired
   public SchemaMultiTenantConnectionProvider(DataSource dataSource) {
@@ -39,7 +38,8 @@ public class SchemaMultiTenantConnectionProvider implements MultiTenantConnectio
   }
 
   @Override
-  public void releaseConnection(String tenantIdentifier, Connection connection) throws SQLException {
+  public void releaseConnection(String tenantIdentifier, Connection connection)
+      throws SQLException {
     connection.setSchema("public");
     connection.close();
   }
@@ -59,8 +59,7 @@ public class SchemaMultiTenantConnectionProvider implements MultiTenantConnectio
   }
 
   @Override
-  public <T> T unwrap(
-      @UnknownKeyFor @NonNull @Initialized Class<T> aClass) {
+  public <T> T unwrap(@UnknownKeyFor @NonNull @Initialized Class<T> aClass) {
     return null;
   }
 }

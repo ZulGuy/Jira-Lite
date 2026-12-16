@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface InvitationTokenRepository extends JpaRepository<InvitationToken, Long> {
   Optional<InvitationToken> findByToken(String token);
+
   boolean existsByEmailAndUsedFalse(String email);
 }
-
-

@@ -7,8 +7,10 @@ import java.util.List;
 
 public interface ProjectUserService {
   List<ProjectUserDTO> getUsersForProject(int projectId);
-  void addUserToProject(int projectId, AddUserToProjectDTO dto);
-  void updateRoles(int projectId, int userId, UpdateProjectRolesDTO dto);
-  void removeUserFromProject(int projectId, int userId);
 
+  void addUserToProject(int projectId, AddUserToProjectDTO dto);
+
+  void updateRoles(int projectId, int userId, UpdateProjectRolesDTO dto);
+
+  void removeUserFromProject(int projectId, int userId);
 }

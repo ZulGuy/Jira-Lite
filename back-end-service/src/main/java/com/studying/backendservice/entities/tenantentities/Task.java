@@ -23,7 +23,6 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
-
 @Entity
 @Table(name = "tasks")
 public class Task {
@@ -73,16 +72,19 @@ public class Task {
   @Column(name = "status", nullable = false)
   private Status status;
 
-
   @Getter
   @Column(name = "created_at")
   private final LocalDateTime createdAt = LocalDateTime.now();
 
-  protected Task() {
-  }
+  protected Task() {}
 
-  public Task(String summary, String description, Project project, User assignee,
-      User initiator, Status status) {
+  public Task(
+      String summary,
+      String description,
+      Project project,
+      User assignee,
+      User initiator,
+      Status status) {
     this.summary = summary;
     this.description = description;
     this.project = project;

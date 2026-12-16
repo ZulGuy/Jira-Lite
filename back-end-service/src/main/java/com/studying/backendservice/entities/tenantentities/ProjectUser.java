@@ -19,9 +19,9 @@ import java.util.Set;
 import lombok.Setter;
 
 @Entity
-@Table(name = "project_users", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"user_id", "project_id"})
-})
+@Table(
+    name = "project_users",
+    uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "project_id"})})
 public class ProjectUser {
 
   @Id
@@ -38,10 +38,7 @@ public class ProjectUser {
 
   @Setter
   @ElementCollection(fetch = FetchType.EAGER)
-  @CollectionTable(
-      name = "project_user_roles",
-      joinColumns = @JoinColumn(name = "project_user_id")
-  )
+  @CollectionTable(name = "project_user_roles", joinColumns = @JoinColumn(name = "project_user_id"))
   @Column(name = "role")
   private Set<ProjectRole> roles = new HashSet<>();
 

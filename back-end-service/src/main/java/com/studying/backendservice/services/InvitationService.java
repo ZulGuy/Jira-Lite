@@ -22,7 +22,9 @@ public class InvitationService {
   private final UserRepository userRepository;
 
   @Autowired
-  public InvitationService(InvitationTokenRepository tokenRepo, JavaMailSender mailSender,
+  public InvitationService(
+      InvitationTokenRepository tokenRepo,
+      JavaMailSender mailSender,
       UserRepository userRepository) {
     this.tokenRepo = tokenRepo;
     this.mailSender = mailSender;
@@ -32,7 +34,8 @@ public class InvitationService {
   public void sendInvitation(String email) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
-    if (userRepository.existsByEmail(email) && userRepository.findByEmail(email).isPresent()
+    if (userRepository.existsByEmail(email)
+        && userRepository.findByEmail(email).isPresent()
         && !userRepository.findByEmail(email).get().getTenant().equals("public")) {
       throw new IllegalStateException("Користувач з таким email вже зареєстрований.");
     }
@@ -52,9 +55,14 @@ public class InvitationService {
 
     String link = "http://localhost:80/register-invite?token=" + token;
 
-    String html = "<h3>Запрошення до системи</h3>"
-        + "<p>Для завершення реєстрації перейдіть за посиланням:</p>"
-        + "<a href=\"" + link + "\">" + link + "</a>";
+    String html =
+        "<h3>Запрошення до системи</h3>"
+            + "<p>Для завершення реєстрації перейдіть за посиланням:</p>"
+            + "<a href=\""
+            + link
+            + "\">"
+            + link
+            + "</a>";
 
     sendHtmlEmail(email, "Запрошення до системи", html);
     TenantContext.setTenantId(currentTenant);
@@ -63,9 +71,11 @@ public class InvitationService {
   public boolean validateToken(String token) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
-    boolean result = tokenRepo.findByToken(token)
-        .filter(t -> !t.isUsed() && t.getExpiresAt().isAfter(LocalDateTime.now()))
-        .isPresent();
+    boolean result =
+        tokenRepo
+            .findByToken(token)
+            .filter(t -> !t.isUsed() && t.getExpiresAt().isAfter(LocalDateTime.now()))
+            .isPresent();
     TenantContext.setTenantId(currentTenant);
     return result;
   }
@@ -73,8 +83,11 @@ public class InvitationService {
   public String getEmailByToken(String token) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
-    String email = tokenRepo.findByToken(token).map(InvitationToken::getEmail)
-        .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+    String email =
+        tokenRepo
+            .findByToken(token)
+            .map(InvitationToken::getEmail)
+            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
     TenantContext.setTenantId(currentTenant);
     return email;
   }
@@ -82,8 +95,11 @@ public class InvitationService {
   public String getTennantByToken(String token) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
-    String tenant = tokenRepo.findByToken(token).map(InvitationToken::getTennant)
-        .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+    String tenant =
+        tokenRepo
+            .findByToken(token)
+            .map(InvitationToken::getTennant)
+            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
     TenantContext.setTenantId(currentTenant);
     return tenant;
   }
@@ -91,8 +107,10 @@ public class InvitationService {
   public void markUsed(String token) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
-    InvitationToken invitation = tokenRepo.findByToken(token)
-        .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
+    InvitationToken invitation =
+        tokenRepo
+            .findByToken(token)
+            .orElseThrow(() -> new IllegalArgumentException("Невалідний токен"));
     invitation.setUsed(true);
     tokenRepo.save(invitation);
     TenantContext.setTenantId(currentTenant);
@@ -111,5 +129,3 @@ public class InvitationService {
     }
   }
 }
-
-

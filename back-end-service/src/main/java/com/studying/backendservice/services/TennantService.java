@@ -8,9 +8,12 @@ import java.util.List;
 public interface TennantService {
 
   List<TennantDTO> getAllTennants();
-  TennantDTO getTennantByName(String name);
-  TennantDTO createTennant(String name, int adminId)  throws AccessDeniedException;
-  void deleteTennant(int id);
-  TennantDTO toDto(Tennant tennant);
 
+  TennantDTO getTennantByName(String name);
+
+  TennantDTO createTennant(String name, int adminId) throws AccessDeniedException;
+
+  void deleteTennant(int id);
+
+  TennantDTO toDto(Tennant tennant);
 }

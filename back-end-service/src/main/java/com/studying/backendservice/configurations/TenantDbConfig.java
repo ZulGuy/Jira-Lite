@@ -4,7 +4,6 @@ import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.HashMap;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -23,8 +22,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableJpaRepositories(
     basePackages = "com.studying.backendservice.repositories.tenantrepos",
     entityManagerFactoryRef = "tenantEntityManagerFactory",
-    transactionManagerRef = "tenantTransactionManager"
-)
+    transactionManagerRef = "tenantTransactionManager")
 public class TenantDbConfig {
 
   @Primary
@@ -38,7 +36,8 @@ public class TenantDbConfig {
   @Bean
   @ConfigurationProperties("spring.datasource.tenant.hikari")
   public HikariDataSource tenantDataSource() {
-    return tenantDataSourceProperties().initializeDataSourceBuilder()
+    return tenantDataSourceProperties()
+        .initializeDataSourceBuilder()
         .type(HikariDataSource.class)
         .build();
   }
@@ -51,7 +50,8 @@ public class TenantDbConfig {
       SchemaTenantIdentifierResolver schemaTenantIdentifierResolver) {
     Map<String, Object> properties = new HashMap<>();
     properties.put("hibernate.multiTenancy", "SCHEMA");
-    properties.put("hibernate.multi_tenant_connection_provider", schemaMultiTenantConnectionProvider);
+    properties.put(
+        "hibernate.multi_tenant_connection_provider", schemaMultiTenantConnectionProvider);
     properties.put("hibernate.tenant_identifier_resolver", schemaTenantIdentifierResolver);
     properties.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
     properties.put("hibernate.hbm2ddl.auto", "none");
@@ -68,9 +68,7 @@ public class TenantDbConfig {
   @Primary
   @Bean
   public PlatformTransactionManager tenantTransactionManager(
-      @Qualifier("tenantEntityManagerFactory")
-      EntityManagerFactory entityManagerFactory) {
+      @Qualifier("tenantEntityManagerFactory") EntityManagerFactory entityManagerFactory) {
     return new JpaTransactionManager(entityManagerFactory);
   }
-
 }

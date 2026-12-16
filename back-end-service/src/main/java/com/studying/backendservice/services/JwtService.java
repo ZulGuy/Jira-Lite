@@ -37,16 +37,14 @@ public class JwtService {
   }
 
   public Claims extractAllClaims(String token) {
-    return Jwts.parserBuilder()
-        .setSigningKey(getSignKey())
-        .build()
-        .parseClaimsJws(token)
-        .getBody();
+    return Jwts.parserBuilder().setSigningKey(getSignKey()).build().parseClaimsJws(token).getBody();
   }
 
   public boolean isTokenValid(String token, UserDetails userDetails) {
     final String username = extractUsername(token);
-    return username.equals(userDetails.getUsername()) && !isTokenExpired(token) && userDetails.isEnabled();
+    return username.equals(userDetails.getUsername())
+        && !isTokenExpired(token)
+        && userDetails.isEnabled();
   }
 
   public boolean isTokenExpired(String token) {

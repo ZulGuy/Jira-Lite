@@ -17,13 +17,14 @@ public class TennantUtils {
 
   public void setTenant(String tenant) {
     for (String schema : schemaService.getSchemas()) {
-      if (tenant.equals(schema) && !(tenant.equals("pg_catalog")
-          || tenant.equals("information_schema") || tenant.equals("pg_toast"))) {
+      if (tenant.equals(schema)
+          && !(tenant.equals("pg_catalog")
+              || tenant.equals("information_schema")
+              || tenant.equals("pg_toast"))) {
         TenantContext.setTenantId(tenant);
         return;
       }
     }
     TenantContext.setTenantId("public");
   }
-
 }

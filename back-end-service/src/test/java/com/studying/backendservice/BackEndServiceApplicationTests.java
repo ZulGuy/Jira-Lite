@@ -12,7 +12,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class BackEndServiceApplicationTests {
 
-
   @Container
   static PostgreSQLContainer<?> postgres =
       new PostgreSQLContainer<>("postgres:16")
@@ -34,7 +33,5 @@ class BackEndServiceApplicationTests {
   }
 
   @Test
-  void contextLoads() {
-  }
-
+  void contextLoads() {}
 }
