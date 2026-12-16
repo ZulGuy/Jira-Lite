@@ -1,7 +1,7 @@
 package com.studying.backendservice.filters;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.services.JwtService;
+import com.studying.backendservice.services.implementation.JwtService;
 import com.studying.backendservice.utils.TennantUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

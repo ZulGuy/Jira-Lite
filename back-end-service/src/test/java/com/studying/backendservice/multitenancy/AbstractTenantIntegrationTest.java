@@ -11,7 +11,7 @@ import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import com.studying.backendservice.services.ProjectService;
 import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.TaskService;
-import com.studying.backendservice.services.TennantServiceImpl;
+import com.studying.backendservice.services.implementation.TennantServiceImpl;
 import com.studying.backendservice.utils.Role;
 import com.studying.backendservice.utils.Status;
 import java.util.function.Supplier;

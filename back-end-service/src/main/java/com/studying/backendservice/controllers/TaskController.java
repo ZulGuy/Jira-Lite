@@ -2,9 +2,9 @@ package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.dto.CommentDTO;
 import com.studying.backendservice.dto.TaskDTO;
-import com.studying.backendservice.services.EmailService;
 import com.studying.backendservice.services.TaskService;
 import com.studying.backendservice.services.UserService;
+import com.studying.backendservice.services.implementation.EmailService;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

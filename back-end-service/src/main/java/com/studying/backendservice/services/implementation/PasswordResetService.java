@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.entities.tenantentities.PasswordResetToken;
 import com.studying.backendservice.entities.userentity.PasswordHash;

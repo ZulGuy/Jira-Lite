@@ -1,10 +1,11 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.userentity.PasswordHash;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.publicrepos.PublicUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
+import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.Role;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;

@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.studying.backendservice.entities.userentity.User;
-import com.studying.backendservice.services.JwtService;
-import com.studying.backendservice.services.SecurityService;
+import com.studying.backendservice.services.implementation.JwtService;
+import com.studying.backendservice.services.implementation.SecurityService;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;

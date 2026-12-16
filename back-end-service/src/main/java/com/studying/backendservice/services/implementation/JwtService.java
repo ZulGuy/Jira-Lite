@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

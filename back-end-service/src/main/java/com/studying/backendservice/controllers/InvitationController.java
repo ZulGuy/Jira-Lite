@@ -2,8 +2,8 @@ package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.InviteRegisterRequest;
-import com.studying.backendservice.services.InvitationService;
 import com.studying.backendservice.services.UserService;
+import com.studying.backendservice.services.implementation.InvitationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

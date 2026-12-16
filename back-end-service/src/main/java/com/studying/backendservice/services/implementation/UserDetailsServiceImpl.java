@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;

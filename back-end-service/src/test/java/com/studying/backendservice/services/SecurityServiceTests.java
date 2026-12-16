@@ -7,6 +7,7 @@ import com.studying.backendservice.entities.tenantentities.Project;
 import com.studying.backendservice.entities.tenantentities.ProjectUser;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
+import com.studying.backendservice.services.implementation.SecurityService;
 import com.studying.backendservice.utils.ProjectRole;
 import com.studying.backendservice.utils.Role;
 import java.util.Optional;

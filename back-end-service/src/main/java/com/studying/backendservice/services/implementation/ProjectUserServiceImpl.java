@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.dto.AddUserToProjectDTO;
 import com.studying.backendservice.dto.ProjectUserDTO;
@@ -9,6 +9,7 @@ import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.tenantrepos.ProjectRepository;
 import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
+import com.studying.backendservice.services.ProjectUserService;
 import com.studying.backendservice.utils.ProjectRole;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;

@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.dto.CommentDTO;
 import com.studying.backendservice.entities.tenantentities.Comment;
@@ -7,6 +7,8 @@ import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.tenantrepos.CommentRepository;
 import com.studying.backendservice.repositories.tenantrepos.TaskRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
+import com.studying.backendservice.services.CommentService;
+import com.studying.backendservice.services.TaskService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import java.util.List;

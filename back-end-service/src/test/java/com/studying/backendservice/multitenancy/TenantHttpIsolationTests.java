@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.entities.userentity.User;
-import com.studying.backendservice.services.JwtService;
+import com.studying.backendservice.services.implementation.JwtService;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;

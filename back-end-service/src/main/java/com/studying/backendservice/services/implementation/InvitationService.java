@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.entities.tenantentities.InvitationToken;

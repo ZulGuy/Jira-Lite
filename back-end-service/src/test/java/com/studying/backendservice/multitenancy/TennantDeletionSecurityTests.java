@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.studying.backendservice.entities.userentity.User;
-import com.studying.backendservice.services.JwtService;
+import com.studying.backendservice.services.implementation.JwtService;
 import com.studying.backendservice.utils.Role;
 import jakarta.servlet.http.Cookie;
 import java.util.Map;

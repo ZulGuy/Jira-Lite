@@ -1,8 +1,9 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.dto.ProjectDTO;
 import com.studying.backendservice.entities.tenantentities.Project;
 import com.studying.backendservice.repositories.tenantrepos.ProjectRepository;
+import com.studying.backendservice.services.ProjectService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import java.util.List;

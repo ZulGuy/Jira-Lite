@@ -1,5 +1,6 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
+import com.studying.backendservice.services.SchemaService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

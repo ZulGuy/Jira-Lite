@@ -1,7 +1,7 @@
 package com.studying.backendservice.configurations;
 
 import com.studying.backendservice.filters.JwtAuthenticationFilter;
-import com.studying.backendservice.services.JwtService;
+import com.studying.backendservice.services.implementation.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

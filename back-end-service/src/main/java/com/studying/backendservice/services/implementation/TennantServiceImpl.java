@@ -1,10 +1,12 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.TennantDTO;
 import com.studying.backendservice.entities.publicentities.Tennant;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.repositories.publicrepos.PublicTennantRepository;
+import com.studying.backendservice.services.SchemaService;
+import com.studying.backendservice.services.TennantService;
 import com.studying.backendservice.utils.TennantCreationUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;

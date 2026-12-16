@@ -1,4 +1,4 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.UserDTO;
@@ -8,6 +8,7 @@ import com.studying.backendservice.repositories.publicrepos.PublicTennantReposit
 import com.studying.backendservice.repositories.tenantrepos.CommentRepository;
 import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.TaskRepository;
+import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.ProjectRole;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
