@@ -51,4 +51,14 @@ describe('RegisterInviteComponent', () => {
     expect(component.checked).toBeTrue();
     expect(fixture.nativeElement.querySelector('.alert-danger')).not.toBeNull();
   });
+
+  [0, 500].forEach(status => {
+    it(`does not call the link invalid when the check fails with ${status}`, () => {
+      validateRequest().flush(null, { status, statusText: 'err' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.alert-danger')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.alert-warning')).not.toBeNull();
+      expect(component.valid).toBeFalse();
+    });
+  });
 });

@@ -18,6 +18,7 @@ export class RegisterInviteComponent implements OnInit {
   token = '';
   valid = false;
   checked = false;
+  verificationFailed = false;
   user = { name: '', password: '' };
   private api = `${environment.apiUrl}/api`;
 
@@ -30,10 +31,15 @@ export class RegisterInviteComponent implements OnInit {
         this.valid = res;
         this.checked = true;
       },
-      // A malformed token is rejected with 400; show the same message as for an unknown token.
-      error: () => {
-        this.valid = false;
-        this.checked = true;
+      error: err => {
+        if (err.status === 400 || err.status === 404) {
+          // A malformed token is rejected with 400; show the same message as for an unknown token.
+          this.valid = false;
+          this.checked = true;
+        } else {
+          // Network or server problem (already toasted): do not claim the link is bad.
+          this.verificationFailed = true;
+        }
       }
     });
   }

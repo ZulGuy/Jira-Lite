@@ -4,6 +4,10 @@
       This invitation link is invalid or has already been used.
     </div>
 
+    <div *ngIf="verificationFailed" class="alert alert-warning">
+      Could not verify the invitation. Check your connection and reload the page.
+    </div>
+
     <div *ngIf="valid">
       <div class="auth-header">
         <h1 class="auth-title">Accept invitation</h1>
