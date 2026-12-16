@@ -52,7 +52,7 @@ describe('errorInterceptor', () => {
     http.get('/api/x').subscribe({ error: e => (received = e) });
     httpMock.expectOne('/api/x').error(new ProgressEvent('error'));
     expect(received?.status).toBe(0);
-    expect(notifications.error).toHaveBeenCalledWith('Немає зʼєднання з сервером');
+    expect(notifications.error).toHaveBeenCalledWith('No connection to the server');
   });
 
   it('leaves 400, 409 and 422 of data-changing requests to the caller but still rethrows them', () => {
@@ -119,10 +119,10 @@ describe('errorMessage', () => {
     new HttpErrorResponse({ status, error });
 
   it('maps well-known statuses to fixed messages', () => {
-    expect(errorMessage(err(401))).toBe('Сесію завершено. Увійдіть знову');
-    expect(errorMessage(err(403))).toBe('Недостатньо прав для цієї дії');
-    expect(errorMessage(err(404))).toBe('Ресурс не знайдено');
-    expect(errorMessage(err(500))).toBe('Помилка сервера. Спробуйте пізніше');
+    expect(errorMessage(err(401))).toBe('Your session has ended. Please sign in again');
+    expect(errorMessage(err(403))).toBe('You do not have permission to do this');
+    expect(errorMessage(err(404))).toBe('Resource not found');
+    expect(errorMessage(err(500))).toBe('Server error. Please try again later');
   });
 
   it('uses the backend message for other statuses', () => {
@@ -131,7 +131,7 @@ describe('errorMessage', () => {
   });
 
   it('falls back to a generic message when the body has nothing usable', () => {
-    expect(errorMessage(err(418))).toBe('Сталась помилка');
+    expect(errorMessage(err(418))).toBe('Something went wrong');
   });
 });
 
@@ -143,7 +143,7 @@ describe('userMessage', () => {
   });
 
   it('uses the message of a JSON body', () => {
-    expect(userMessage(err({ message: 'Невалідний токен' }), 'fallback')).toBe('Невалідний токен');
+    expect(userMessage(err({ message: 'Invalid token' }), 'fallback')).toBe('Invalid token');
   });
 
   it('falls back instead of printing an array or an object without a message', () => {

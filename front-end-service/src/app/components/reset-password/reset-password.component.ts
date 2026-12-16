@@ -32,17 +32,17 @@ export class ResetPasswordComponent implements OnInit {
 
   submit() {
     if (!this.token) {
-      this.error = 'Токен не знайдено в url';
+      this.error = 'Token not found in the URL';
       return;
     }
     this.auth.resetPassword(this.token, this.newPassword).subscribe({
       next: () => {
-        this.success = 'Пароль змінено успішно!';
+        this.success = 'Password changed successfully!';
         setTimeout(() => this.router.navigate(['/login']), 3000);
       },
       error: err => {
         if (isHandledByCaller(err)) {
-          this.error = userMessage(err, 'Не вдалося змінити пароль');
+          this.error = userMessage(err, 'Could not change the password');
         }
       }
     });

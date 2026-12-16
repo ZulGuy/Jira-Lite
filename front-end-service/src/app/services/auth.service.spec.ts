@@ -112,7 +112,7 @@ describe('AuthService', () => {
       httpMock.expectOne(`${environment.apiUrl}/api/users/current`)
         .flush(null, { status: 500, statusText: 'Server Error' });
       expect(result).toBeFalse();
-      expect(notifications.error).toHaveBeenCalledOnceWith('Помилка сервера. Спробуйте пізніше');
+      expect(notifications.error).toHaveBeenCalledOnceWith('Server error. Please try again later');
     });
   });
 

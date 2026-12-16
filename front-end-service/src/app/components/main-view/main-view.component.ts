@@ -68,7 +68,7 @@ export class MainViewComponent implements OnInit {
     const oldStatus = task.status;
 
     if (newStatus === 'DONE' && oldStatus !== 'IN_PROGRESS') {
-      Swal.fire('Задачу можна завершити лише зі статусу "IN PROGRESS"');
+      Swal.fire('A task can only be completed from the "IN PROGRESS" status');
       return;
     }
 

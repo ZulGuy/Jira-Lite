@@ -49,10 +49,10 @@ export class RegisterInviteComponent implements OnInit {
   submit() {
     this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user)
     .subscribe({
-      next: () => Swal.fire({text: 'Успішно!', icon: 'success'}),
+      next: () => Swal.fire({text: 'Success!', icon: 'success'}),
       error: err => {
         if (isHandledByCaller(err)) {
-          Swal.fire({text: userMessage(err, 'Помилка'), icon: 'error'});
+          Swal.fire({text: userMessage(err, 'Error'), icon: 'error'});
         }
       }
     });

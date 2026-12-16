@@ -37,11 +37,11 @@ export class SettingsComponent implements OnInit {
 
       this.projectId = +idParam;
 
-      // 🔁 Спочатку отримаємо поточного користувача
+      // Load the current user first
       this.userService.getCurrentUser().subscribe(user => {
         this.user = user;
 
-        // 🔁 Тепер завантажимо користувачів проекту
+        // Then load the project users
         this.projectUserService.getProjectUsers(this.projectId!).subscribe(users => {
           this.projectUsers = users;
           this.canManage = this.checkManageAccess();
@@ -59,7 +59,7 @@ export class SettingsComponent implements OnInit {
 
     this.projectUserService.getProjectUsers(this.projectId).subscribe(users => {
       this.projectUsers = users;
-      this.canManage = this.checkManageAccess(); // Не забувай оновити флаг
+      this.canManage = this.checkManageAccess(); // refresh the flag
     });
   }
 

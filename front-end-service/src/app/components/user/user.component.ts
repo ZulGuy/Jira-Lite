@@ -35,7 +35,7 @@ export class UserComponent implements OnInit {
 
   updateRole() {
     this.userService.updateUser(this.user).subscribe({
-      next: () => Swal.fire('Роль оновлено успішно'),
+      next: () => Swal.fire('Role updated successfully'),
       error: err => this.notifications.callerError(err)
     });
   }

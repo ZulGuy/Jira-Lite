@@ -46,7 +46,7 @@ describe('RegisterInviteComponent', () => {
   });
 
   it('shows the invalid-link message when the server rejects the token with 400', () => {
-    validateRequest().flush({ message: 'Невалідний токен' }, { status: 400, statusText: 'Bad Request' });
+    validateRequest().flush({ message: 'Invalid token' }, { status: 400, statusText: 'Bad Request' });
     fixture.detectChanges();
     expect(component.checked).toBeTrue();
     expect(fixture.nativeElement.querySelector('.alert-danger')).not.toBeNull();

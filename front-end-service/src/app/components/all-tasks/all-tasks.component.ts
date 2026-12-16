@@ -92,9 +92,9 @@ export class AllTasksComponent implements OnInit {
   }
 
   goToTask(taskId: number) {
-    // Якщо у вас проектId є у роуті, тоді треба вставити і його:
+    // If the project id is part of the route, include it here:
     // this.router.navigate(['../task', taskId], { relativeTo: this.route });
-    // або:
+    // or:
     this.router.navigate(['/task', taskId]);
   }
 

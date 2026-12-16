@@ -110,7 +110,7 @@ export class UsersComponent implements OnInit {
   resendInvitation(email: string) {
     this.http.post(`/api/invitations/send?email=${email}`, null)
     .subscribe({
-      next: () => alert('Запрошення надіслано'),
+      next: () => alert('Invitation sent'),
       error: err => this.notifications.callerError(err)
     });
   }

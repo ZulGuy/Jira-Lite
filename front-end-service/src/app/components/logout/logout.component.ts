@@ -28,7 +28,7 @@ export class LogoutComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         // The user is sent to /login either way, but a failed request may leave the server session alive.
         if (err.status !== 401) {
-          this.notifications.error('Не вдалося завершити сесію на сервері');
+          this.notifications.error('Could not end the session on the server');
         }
         localStorage.removeItem('recentProject');
         localStorage.removeItem('tenantId');

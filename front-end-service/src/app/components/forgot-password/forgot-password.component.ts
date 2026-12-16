@@ -24,7 +24,7 @@ export class ForgotPasswordComponent {
       next: () => this.success = true,
       error: err => {
         if (isHandledByCaller(err)) {
-          this.error = userMessage(err, 'Сталась помилка. Спробуйте ще раз.');
+          this.error = userMessage(err, 'Something went wrong. Please try again.');
         }
       }
     });

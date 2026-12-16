@@ -66,7 +66,7 @@ export class AuthService {
     return this.http.get<UserDTO>(`${environment.apiUrl}/api/users/current`, {
       context: new HttpContext().set(SKIP_ERROR_TOAST, true)
     }).pipe(
-      tap(user => this.setCurrentUser(user)), // можна роль доставати з claims, якщо хочеш
+      tap(user => this.setCurrentUser(user)), // the role could be read from the token claims instead
       map(() => true),
       catchError(err => this.falseUnlessOutage(err))
     );

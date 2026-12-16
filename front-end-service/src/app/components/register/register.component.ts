@@ -25,7 +25,7 @@ export class RegisterComponent {
     this.authService.register(this.form).subscribe({
       next: () => {
         Swal.fire({text: 'Registered!', icon: 'success'});
-        setTimeout(() => this.router.navigate(['/login']), 100); // ← тестова затримка
+        setTimeout(() => this.router.navigate(['/login']), 100); // test delay
       },
       error: err => {
         // The error interceptor has already shown a toast for everything else.

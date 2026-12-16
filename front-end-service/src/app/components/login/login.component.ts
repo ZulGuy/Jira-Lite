@@ -38,7 +38,7 @@ export class LoginComponent {
       error: (err: HttpErrorResponse) => {
         if ([400, 401, 403].includes(err.status)) {
           this.loginFailed = true;
-          Swal.fire({text: 'Не вдалося авторизуватись. Перевірте логін та пароль.', icon: 'error'});
+          Swal.fire({text: 'Sign-in failed. Check your email and password.', icon: 'error'});
         } else {
           this.notifications.error(errorMessage(err));
         }

@@ -33,7 +33,7 @@ export class InviteUserComponent {
       },
       error: err => {
         if (isHandledByCaller(err)) {
-          this.message = 'Помилка: ' + userMessage(err, 'невідомо');
+          this.message = 'Error: ' + userMessage(err, 'unknown');
         }
       }
     });

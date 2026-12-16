@@ -78,7 +78,7 @@ export class TaskDetailComponent implements OnInit {
 
   save() {
     this.taskService.updateTask(this.task).subscribe({
-      next: () => Swal.fire('Збережено!'),
+      next: () => Swal.fire('Saved!'),
       error: err => this.notifications.callerError(err)
     });
   }
@@ -96,7 +96,7 @@ export class TaskDetailComponent implements OnInit {
   }
 
   deleteComment(id: number) {
-    if (confirm('Ви впевнені, що хочете видалити цей коментар?')) {
+    if (confirm('Are you sure you want to delete this comment?')) {
       this.commentService.deleteComment(this.taskId, id).subscribe({
         next: () => this.loadComments(),
         error: err => this.notifications.callerError(err)
@@ -105,7 +105,7 @@ export class TaskDetailComponent implements OnInit {
   }
 
   editComment(comment: CommentDTO) {
-    const updated = prompt('Редагувати коментар:', comment.description);
+    const updated = prompt('Edit comment:', comment.description);
     if (updated !== null) {
       this.commentService.updateComment(this.taskId, { ...comment, description: updated }).subscribe({
         next: () => this.loadComments(),

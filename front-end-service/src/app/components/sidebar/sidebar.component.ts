@@ -22,10 +22,10 @@ export class SidebarComponent implements OnInit {
   canManageProject = false;
 
   links = [
-    {label: 'Дошка', path: '', icon: '📋'},
-    {label: 'Усі задачі', path: 'all-tasks', icon: '🗂️'},
-    {label: 'Звіти', path: 'reports', icon: '📊'},
-    {label: 'Налаштування', path: 'settings', icon: '⚙️'}
+    {label: 'Board', path: '', icon: '📋'},
+    {label: 'All tasks', path: 'all-tasks', icon: '🗂️'},
+    {label: 'Reports', path: 'reports', icon: '📊'},
+    {label: 'Settings', path: 'settings', icon: '⚙️'}
   ];
 
   constructor(

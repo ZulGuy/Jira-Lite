@@ -16,18 +16,18 @@ export function isHandledByCaller(err: HttpErrorResponse, method = 'POST'): bool
 export function errorMessage(err: HttpErrorResponse): string {
   switch (err.status) {
     case 0:
-      return 'Немає зʼєднання з сервером';
+      return 'No connection to the server';
     case 401:
-      return 'Сесію завершено. Увійдіть знову';
+      return 'Your session has ended. Please sign in again';
     case 403:
-      return 'Недостатньо прав для цієї дії';
+      return 'You do not have permission to do this';
     case 404:
-      return 'Ресурс не знайдено';
+      return 'Resource not found';
     default:
       if (err.status >= 500) {
-        return 'Помилка сервера. Спробуйте пізніше';
+        return 'Server error. Please try again later';
       }
-      return userMessage(err, 'Сталась помилка');
+      return userMessage(err, 'Something went wrong');
   }
 }
 

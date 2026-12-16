@@ -41,8 +41,8 @@ export class ProjectsListComponent implements OnInit {
   }
 
   createProject() {
-    const name = prompt('Назва проєкту?');
-    const description = prompt('Опис проєкту?');
+    const name = prompt('Project name?');
+    const description = prompt('Project description?');
 
     if (name) {
       this.projectService.createProject({ name, description: description || '' })
@@ -56,7 +56,7 @@ export class ProjectsListComponent implements OnInit {
   deleteProject(project: ProjectDTO, event: MouseEvent) {
     event.stopPropagation();
 
-    if (confirm(`Ви дійсно хочете видалити проєкт "${project.name}"?`)) {
+    if (confirm(`Are you sure you want to delete the project "${project.name}"?`)) {
       this.projectService.deleteProject(project.id).subscribe({
         next: () => this.projects = this.projects.filter(p => p.id !== project.id),
         error: err => this.notifications.callerError(err)
