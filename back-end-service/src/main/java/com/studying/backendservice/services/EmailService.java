@@ -16,36 +16,46 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
   private final JavaMailSender mailSender;
-  private final UserService userService;
 
   @Autowired
-  public EmailService(JavaMailSender mailSender, UserService userService) {
+  public EmailService(JavaMailSender mailSender) {
     this.mailSender = mailSender;
-    this.userService = userService;
   }
 
   @Async
-  public void sendTaskCreatedNotification(TaskDTO task) {
-    String to = userService.getUserById(task.getInitiatorId()).getEmail();
+  public void sendTaskCreatedNotification(TaskDTO task, String to) {
     String subject = "Ваша задача створена";
     String link = "http://localhost:4200/task/" + task.getId();
-    String html = "<h3>Ваша задача створена</h3>" +
-        "<p>Назва: <b>" + task.getSummary() + "</b></p>" +
-        "<p>Опис: " + task.getDescription() + "</p>" +
-        "<p><a href=\"" + link + "\">Відкрити задачу</a></p>";
+    String html =
+        "<h3>Ваша задача створена</h3>"
+            + "<p>Назва: <b>"
+            + task.getSummary()
+            + "</b></p>"
+            + "<p>Опис: "
+            + task.getDescription()
+            + "</p>"
+            + "<p><a href=\""
+            + link
+            + "\">Відкрити задачу</a></p>";
 
     sendHtmlEmail(to, subject, html);
   }
 
   @Async
-  public void sendNewCommentNotification(TaskDTO task, CommentDTO comment) {
-    String to = userService.getUserById(task.getInitiatorId()).getEmail();
+  public void sendNewCommentNotification(TaskDTO task, CommentDTO comment, String to) {
     String subject = "Новий коментар до задачі";
     String link = "http://localhost:4200/task/" + task.getId();
-    String html = "<h3>Новий коментар до вашої задачі</h3>" +
-        "<p><b>" + comment.getAuthorName() + "</b> написав:</p>" +
-        "<blockquote>" + comment.getDescription() + "</blockquote>" +
-        "<p><a href=\"" + link + "\">Переглянути задачу</a></p>";
+    String html =
+        "<h3>Новий коментар до вашої задачі</h3>"
+            + "<p><b>"
+            + comment.getAuthorName()
+            + "</b> написав:</p>"
+            + "<blockquote>"
+            + comment.getDescription()
+            + "</blockquote>"
+            + "<p><a href=\""
+            + link
+            + "\">Переглянути задачу</a></p>";
 
     sendHtmlEmail(to, subject, html);
   }
@@ -66,4 +76,3 @@ public class EmailService {
     }
   }
 }
-

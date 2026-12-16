@@ -26,9 +26,12 @@ public class CommentServiceImpl implements CommentService {
   private final EmailService emailService;
 
   @Autowired
-  public CommentServiceImpl(CommentRepository commentRepository,
-      TaskRepository taskRepository, EmailService emailService,
-      UserRepository userRepository, TaskService taskService) {
+  public CommentServiceImpl(
+      CommentRepository commentRepository,
+      TaskRepository taskRepository,
+      EmailService emailService,
+      UserRepository userRepository,
+      TaskService taskService) {
     this.commentRepository = commentRepository;
     this.taskRepository = taskRepository;
     this.emailService = emailService;
@@ -41,13 +44,21 @@ public class CommentServiceImpl implements CommentService {
   public CommentDTO addComment(CommentDTO comment, int taskId) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     String username = authentication.getName();
-    User author = userRepository.findByUsername(username)
-        .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-    Task task = taskRepository.findById(taskId).orElseThrow(
-        () -> new EntityNotFoundException("Task not found")
-    );
+    User author =
+        userRepository
+            .findByUsername(username)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    Task task =
+        taskRepository
+            .findById(taskId)
+            .orElseThrow(() -> new EntityNotFoundException("Task not found"));
     Comment newComment = new Comment(comment.getDescription(), author, task);
-    emailService.sendNewCommentNotification(taskService.getTaskById(taskId), comment);
+    User initiator = task.getInitiator();
+    if (initiator != null) {
+      // The address is read here: the mail is sent on another thread, where no tenant is set.
+      emailService.sendNewCommentNotification(
+          taskService.getTaskById(taskId), comment, initiator.getEmail());
+    }
     commentRepository.save(newComment);
     return comment;
   }
@@ -72,7 +83,8 @@ public class CommentServiceImpl implements CommentService {
 
   @Override
   public CommentDTO getCommentById(int id) {
-    return commentRepository.findById(id)
+    return commentRepository
+        .findById(id)
         .map(this::toDto)
         .orElseThrow(() -> new EntityNotFoundException("Comment not found!"));
   }

@@ -4,6 +4,7 @@ import com.studying.backendservice.dto.CommentDTO;
 import com.studying.backendservice.dto.TaskDTO;
 import com.studying.backendservice.services.EmailService;
 import com.studying.backendservice.services.TaskService;
+import com.studying.backendservice.services.UserService;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,18 +26,23 @@ public class TaskController {
 
   private final TaskService taskService;
   private final EmailService emailService;
+  private final UserService userService;
 
   @Autowired
-  public TaskController(TaskService taskService, EmailService emailService) {
+  public TaskController(
+      TaskService taskService, EmailService emailService, UserService userService) {
     this.taskService = taskService;
     this.emailService = emailService;
+    this.userService = userService;
   }
 
   @PostMapping
   public ResponseEntity<TaskDTO> createTask(@RequestBody TaskDTO dto) {
 
     TaskDTO createdTask = taskService.createTask(dto);
-    emailService.sendTaskCreatedNotification(createdTask);
+    // Resolved here: the mail is sent on another thread, where no tenant is set.
+    String recipient = userService.getUserById(createdTask.getInitiatorId()).getEmail();
+    emailService.sendTaskCreatedNotification(createdTask, recipient);
     log.info("ID of created task {}", createdTask.getId());
 
     return ResponseEntity.ok(createdTask);
@@ -46,13 +52,18 @@ public class TaskController {
   public ResponseEntity<TaskDTO> getTask(@PathVariable int id) {
     TaskDTO task = taskService.getTaskById(id);
 
-    task.setComments(task.getComments().stream().map(comment -> {
-      CommentDTO c = new CommentDTO();
-      c.setId(comment.getId());
-      c.setDescription(comment.getDescription());
-      c.setAuthorName(comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
-      return c;
-    }).toList());
+    task.setComments(
+        task.getComments().stream()
+            .map(
+                comment -> {
+                  CommentDTO c = new CommentDTO();
+                  c.setId(comment.getId());
+                  c.setDescription(comment.getDescription());
+                  c.setAuthorName(
+                      comment.getAuthorName() != null ? comment.getAuthorName() : "Анонім");
+                  return c;
+                })
+            .toList());
 
     return ResponseEntity.ok(task);
   }
@@ -77,6 +88,4 @@ public class TaskController {
     List<TaskDTO> tasks = taskService.getTasksForProject(projectId);
     return ResponseEntity.ok(tasks);
   }
-
-
 }
