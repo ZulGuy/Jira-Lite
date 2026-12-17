@@ -19,9 +19,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,17 +39,24 @@ public class AuthController {
   private final JwtService jwtService;
   private final UserService userService;
   private final TennantUtils tennantUtils;
+  private final PasswordEncoder passwordEncoder;
+  // Hash of a throwaway password, checked when the email is unknown so that the response takes as
+  // long as one for a wrong password.
+  private final String dummyHash;
 
   @Autowired
   public AuthController(
       AuthenticationManager authenticationManager,
       JwtService jwtService,
       UserService userService,
-      TennantUtils tennantUtils) {
+      TennantUtils tennantUtils,
+      PasswordEncoder passwordEncoder) {
     this.authenticationManager = authenticationManager;
     this.jwtService = jwtService;
     this.userService = userService;
     this.tennantUtils = tennantUtils;
+    this.passwordEncoder = passwordEncoder;
+    this.dummyHash = passwordEncoder.encode("timing-equalizer");
   }
 
   @PostMapping(
@@ -59,7 +68,11 @@ public class AuthController {
     String tenant =
         userService
             .findByUsername(request.getEmail())
-            .orElseThrow(() -> new EntityNotFoundException("User not found"))
+            .orElseThrow(
+                () -> {
+                  passwordEncoder.matches(request.getPassword(), dummyHash);
+                  return new BadCredentialsException("Unknown email");
+                })
             .getTennant();
     tennantUtils.setTenant(tenant);
     log.info("request login {}", request.getEmail());

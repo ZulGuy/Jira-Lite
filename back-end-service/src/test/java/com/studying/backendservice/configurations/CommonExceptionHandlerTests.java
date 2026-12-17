@@ -8,6 +8,7 @@ import java.nio.file.AccessDeniedException;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 
 class CommonExceptionHandlerTests {
 
@@ -94,5 +95,14 @@ class CommonExceptionHandlerTests {
 
     assertThat(response.getStatusCode().value()).isEqualTo(500);
     assertThat(response.getBody()).isEqualTo(Map.of("message", "Internal server error"));
+  }
+
+  @Test
+  void authenticationFailureIsUnauthorizedWithAGenericMessage() {
+    ResponseEntity<Object> response =
+        handler.handleAuthenticationException(new BadCredentialsException("Bad credentials"), null);
+
+    assertThat(response.getStatusCode().value()).isEqualTo(401);
+    assertThat(response.getBody()).isEqualTo(Map.of("message", "Invalid email or password"));
   }
 }

@@ -7,6 +7,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -41,6 +42,13 @@ public class CommonExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(ConflictException.class)
   public ResponseEntity<Object> handleConflictException(Exception ex, WebRequest request) {
     return ResponseEntity.status(409).body(message(ex, "Conflict"));
+  }
+
+  // Wrong password, disabled account and unknown email all answer the same way, so the response
+  // does not reveal which accounts exist.
+  @ExceptionHandler(AuthenticationException.class)
+  public ResponseEntity<Object> handleAuthenticationException(Exception ex, WebRequest request) {
+    return ResponseEntity.status(401).body(Map.of("message", "Invalid email or password"));
   }
 
   @ExceptionHandler(Exception.class)

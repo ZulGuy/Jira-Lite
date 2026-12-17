@@ -28,6 +28,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -38,12 +39,14 @@ public class AuthControllerTests {
   @Mock JwtService jwtService;
   @Mock UserService userService;
   @Mock TennantUtils tennantUtils;
+  @Mock PasswordEncoder passwordEncoder;
   MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
     AuthController controller =
-        new AuthController(authenticationManager, jwtService, userService, tennantUtils);
+        new AuthController(
+            authenticationManager, jwtService, userService, tennantUtils, passwordEncoder);
     mockMvc =
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(new CommonExceptionHandler())
@@ -77,7 +80,7 @@ public class AuthControllerTests {
   }
 
   @Test
-  void loginFailThrowsEntityNotFoundException() throws Exception {
+  void loginWithUnknownEmailIsUnauthorized() throws Exception {
     // given
     when(userService.findByUsername("test@test")).thenReturn(Optional.empty());
     var requestBody = """
@@ -87,7 +90,27 @@ public class AuthControllerTests {
         .perform(
             post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(requestBody))
         // then
-        .andExpect(status().isNotFound());
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void loginWithUnknownEmailStillChecksAPasswordHash() throws Exception {
+    // given
+    when(passwordEncoder.encode(any())).thenReturn("dummy-hash");
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new AuthController(
+                    authenticationManager, jwtService, userService, tennantUtils, passwordEncoder))
+            .setControllerAdvice(new CommonExceptionHandler())
+            .build();
+    when(userService.findByUsername("test@test")).thenReturn(Optional.empty());
+    // when
+    mockMvc.perform(
+        post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"test@test\",\"password\":\"test123\"}"));
+    // then: the cost of a password check is paid, so timing does not reveal the missing account
+    verify(passwordEncoder).matches("test123", "dummy-hash");
   }
 
   @Test
