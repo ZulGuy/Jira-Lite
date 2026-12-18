@@ -1,9 +1,9 @@
 package com.studying.backendservice.services;
 
-import java.util.List;
+import java.util.Set;
 
 public interface SchemaService {
-  List<String> getSchemas();
+  Set<String> getSchemas();
 
-  void saveSchemas();
+  void invalidate();
 }

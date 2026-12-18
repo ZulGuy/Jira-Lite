@@ -50,7 +50,3 @@ Thumbs.db
 
 # Archives
 jira-lite.zip
-
-# Schema cache written by the backend at runtime
-back-end-service/src/main/resources/schemas.txt
-back-end-service/src/main/resources/schemas.tmp

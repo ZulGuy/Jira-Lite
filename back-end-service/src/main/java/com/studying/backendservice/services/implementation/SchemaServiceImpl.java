@@ -1,51 +1,80 @@
 package com.studying.backendservice.services.implementation;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.studying.backendservice.services.SchemaService;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.List;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
-@Slf4j
 public class SchemaServiceImpl implements SchemaService {
 
+  private static final String CACHE_KEY = "schemas";
+  private static final String SQL =
+      "SELECT schema_name FROM information_schema.schemata"
+          + " WHERE schema_name NOT LIKE 'pg\\_%' AND schema_name <> 'information_schema'";
+  // The cache lives in this JVM. Invalidation after a tenant is created or deleted only reaches the
+  // instance that handled the request, so with several backend instances the others keep the old
+  // list until it expires after 5 minutes. A deleted tenant could stay accepted there for that
+  // long. The compose setup runs a single instance; shared invalidation (for example a short TTL
+  // or a message to every instance) would be needed before scaling out.
+  private final Cache<String, Set<String>> schemaCache;
   private final JdbcTemplate jdbcTemplate;
-  private final Path SOURCE = Path.of("src/main/resources/schemas.tmp");
-  private final Path SOURCE_TXT = Path.of("src/main/resources/schemas.txt");
+  private long generation;
 
   @Autowired
   public SchemaServiceImpl(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
+    this.schemaCache =
+        Caffeine.newBuilder()
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .maximumSize(1)
+            .recordStats()
+            .build();
   }
 
   @Override
-  public List<String> getSchemas() {
-    List<String> schemas;
-    try {
-      schemas = Files.readAllLines(SOURCE_TXT);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+  public Set<String> getSchemas() {
+    Set<String> schemas = this.schemaCache.getIfPresent(CACHE_KEY);
+    if (schemas != null) {
+      return schemas;
     }
-    return schemas;
+    long startedAt = currentGeneration();
+    Set<String> loaded = Set.copyOf(jdbcTemplate.queryForList(SQL, String.class));
+    synchronized (this) {
+      if (generation == startedAt) {
+        schemaCache.put(CACHE_KEY, loaded);
+      }
+    }
+    return loaded;
+  }
+
+  private synchronized long currentGeneration() {
+    return generation;
   }
 
   @Override
-  public void saveSchemas() {
-    String sql = "SELECT schema_name FROM information_schema.schemata";
-    List<String> schemas = jdbcTemplate.queryForList(sql, String.class);
-    try {
-      Files.write(SOURCE, schemas);
-      log.info("Schemas were written to a .tmp file");
-      Files.move(SOURCE, SOURCE_TXT, StandardCopyOption.ATOMIC_MOVE);
-      log.info("Schemas were moved from the .tmp file to a .txt file");
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+  public synchronized void invalidate() {
+    if (TransactionSynchronizationManager.isSynchronizationActive()) {
+      TransactionSynchronizationManager.registerSynchronization(
+          new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+              bumpAndClear();
+            }
+          });
+    } else {
+      bumpAndClear();
     }
+  }
+
+  private synchronized void bumpAndClear() {
+    generation++;
+    schemaCache.invalidateAll();
   }
 }

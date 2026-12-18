@@ -4,6 +4,7 @@ import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.TennantDTO;
 import com.studying.backendservice.entities.publicentities.Tennant;
 import com.studying.backendservice.entities.userentity.User;
+import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.publicrepos.PublicTennantRepository;
 import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.TennantService;
@@ -12,14 +13,19 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AccessDeniedException;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class TennantServiceImpl implements TennantService {
 
@@ -57,32 +63,57 @@ public class TennantServiceImpl implements TennantService {
     return publicTennantRepository
         .findByName(name)
         .map(this::toDto)
-        .orElseThrow(() -> new EntityNotFoundException("Tennant not found: " + name));
+        .orElseThrow(() -> new EntityNotFoundException("Tenant not found: " + name));
   }
 
+  // Creation is deliberately not one transaction. The registry row is committed first and is the
+  // claim on the name (tennants.name is unique), so two simultaneous requests cannot both build
+  // the schema. Until a failed creation finishes rolling back, other requests can briefly see a
+  // half-built tenant. The schema list cache is invalidated at the end in every case.
+  //
+  // Known limitation: the rollback drops the schema by name. If this tenant is deleted while it is
+  // still being built and another request claims the same name in the meantime, the rollback
+  // would drop that new schema. This needs three overlapping requests, so it is accepted instead
+  // of adding locking.
   @Override
   public TennantDTO createTennant(String name, int adminId) throws AccessDeniedException {
     if (!userService.getPublicCurrentUser().getTennant().equals("public")
         && userService.getPublicCurrentUser().getTennant() != null) {
-      throw new AccessDeniedException("You are not allowed to create tennant");
+      throw new AccessDeniedException("You are not allowed to create tenant");
     }
     validateName(name);
-    createSchema(name);
 
-    TennantDTO tennantDTO = tennantCreationUtil.savePublicMetadata(name, adminId);
-    User admin = userService.getPublicUser(adminId);
-    TenantContext.setTenantId(name);
+    TennantDTO tennantDTO;
     try {
+      tennantDTO = tennantCreationUtil.savePublicMetadata(name, adminId);
+    } catch (DataIntegrityViolationException e) {
+      if (publicTennantRepository.findByName(name).isPresent()) {
+        throw new ConflictException("Tenant name '" + name + "' already exists");
+      }
+      throw e;
+    }
+    try {
+      jdbcTemplate.execute("CREATE SCHEMA " + name); // fails if it already exists
+    } catch (DataAccessException e) {
+      releaseName(tennantDTO, adminId, name, e);
+      if (e.getCause() instanceof SQLException se && "42P06".equals(se.getSQLState())) {
+        throw new ConflictException("Schema '" + name + "' already exists");
+      }
+      throw e;
+    }
+    try {
+      createSchema(name);
+      User admin = userService.getPublicUser(adminId);
+      TenantContext.setTenantId(name);
       tennantCreationUtil.copyUserToTenant(admin);
     } catch (Exception e) {
       TenantContext.setTenantId("public");
-      tennantCreationUtil.compensation(tennantDTO, adminId);
-      jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + name + " CASCADE");
-      throw new RuntimeException("Failed to copy user to tenant schema", e);
+      rollBackCreation(tennantDTO, adminId, name, e);
+      throw new RuntimeException("Failed to create tenant " + name, e);
     } finally {
       TenantContext.setTenantId("public");
+      schemaService.invalidate();
     }
-    schemaService.saveSchemas();
     return tennantDTO;
   }
 
@@ -93,7 +124,6 @@ public class TennantServiceImpl implements TennantService {
         jdbcTemplate.execute(sql);
       }
     } catch (Exception e) {
-      jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + name + " CASCADE");
       throw new RuntimeException("Failed to create tenant schema: " + name, e);
     }
   }
@@ -108,6 +138,18 @@ public class TennantServiceImpl implements TennantService {
 
     if (name.equals("public") || name.startsWith("pg_")) {
       throw new IllegalArgumentException("Tenant name '" + name + "' is reserved.");
+    }
+
+    if (publicTennantRepository.findByName(name).isPresent()) {
+      throw new ConflictException("Tenant name '" + name + "' already exists.");
+    }
+    Integer exists =
+        jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM information_schema.schemata WHERE schema_name = ?",
+            Integer.class,
+            name);
+    if (exists != null && exists > 0) {
+      throw new ConflictException("Tenant name '" + name + "' is reserved.");
     }
   }
 
@@ -127,12 +169,12 @@ public class TennantServiceImpl implements TennantService {
     Tennant tennant =
         publicTennantRepository
             .findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Tennant not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Tenant not found"));
     // Both deletes share this transaction: the invitations reference the tenant row.
     jdbcTemplate.update("DELETE FROM public.invitation_token WHERE tennant = ?", tennant.getName());
     jdbcTemplate.update("DELETE FROM public.tennants WHERE id = ?", id);
     jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + tennant.getName() + " CASCADE");
-    schemaService.saveSchemas();
+    schemaService.invalidate();
   }
 
   @Override
@@ -143,5 +185,28 @@ public class TennantServiceImpl implements TennantService {
     dto.setAdminId(tennant.getAdminId() == null ? 0 : tennant.getAdminId());
     dto.setStatus(tennant.isEnabled());
     return dto;
+  }
+
+  private void rollBackCreation(TennantDTO dto, int adminId, String name, Exception cause) {
+    dropOwnSchema(name, cause);
+    releaseName(dto, adminId, name, cause);
+  }
+
+  private void dropOwnSchema(String name, Exception cause) {
+    try {
+      jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + name + " CASCADE");
+    } catch (Exception e) {
+      log.error("Cannot drop schema of the failed tenant {}", name, e);
+      cause.addSuppressed(e);
+    }
+  }
+
+  private void releaseName(TennantDTO dto, int adminId, String name, Exception cause) {
+    try {
+      tennantCreationUtil.compensation(dto, adminId);
+    } catch (Exception e) {
+      log.error("Cannot release tenant {} in the registry", name, e);
+      cause.addSuppressed(e);
+    }
   }
 }

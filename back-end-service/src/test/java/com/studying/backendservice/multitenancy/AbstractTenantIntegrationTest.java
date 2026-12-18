@@ -1,7 +1,5 @@
 package com.studying.backendservice.multitenancy;
 
-import static org.mockito.Mockito.when;
-
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.ProjectDTO;
 import com.studying.backendservice.dto.TaskDTO;
@@ -23,7 +21,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Full application context with two real tenant schemas built from tenant-template.sql. */
 @SpringBootTest
@@ -38,10 +35,7 @@ abstract class AbstractTenantIntegrationTest {
   @Autowired TaskService taskService;
   @Autowired UserRepository userRepository;
   @Autowired PasswordEncoder passwordEncoder;
-
-  // The real implementation caches the schema list in a file under src/main/resources.
-  // Replacing it keeps test runs from rewriting that file; TennantUtils stays real.
-  @MockitoBean SchemaService schemaService;
+  @Autowired SchemaService schemaService;
 
   @DynamicPropertySource
   static void configureProperties(DynamicPropertyRegistry registry) {
@@ -65,11 +59,6 @@ abstract class AbstractTenantIntegrationTest {
     jdbcTemplate.execute("DELETE FROM public.tennants WHERE name <> 'public'");
     jdbcTemplate.execute("DELETE FROM public.users");
     jdbcTemplate.execute("ALTER SEQUENCE public.users_id_seq RESTART WITH 1");
-    when(schemaService.getSchemas())
-        .thenAnswer(
-            invocation ->
-                jdbcTemplate.queryForList(
-                    "SELECT schema_name FROM information_schema.schemata", String.class));
     for (String tenant : new String[] {TENANT_A, TENANT_B}) {
       tennantService.createSchema(tenant);
       // RESTART IDENTITY makes ids collide between tenants, as they do in production.
@@ -77,6 +66,7 @@ abstract class AbstractTenantIntegrationTest {
           "TRUNCATE " + tenant + ".users, " + tenant + ".projects" + " RESTART IDENTITY CASCADE");
       jdbcTemplate.update("INSERT INTO public.tennants (name, status) VALUES (?, TRUE)", tenant);
     }
+    schemaService.invalidate();
   }
 
   @AfterEach

@@ -9,7 +9,9 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.CredentialsContainer;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -20,13 +22,19 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+@Slf4j
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private final JwtService jwtService;
   private final UserDetailsService userDetailsService;
-
   private final TennantUtils tennantUtils;
+
+  private enum TenantResolution {
+    RESOLVED,
+    MISMATCH,
+    UNAVAILABLE
+  }
 
   @Autowired
   public JwtAuthenticationFilter(
@@ -42,63 +50,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
     try {
       final String jwt = getJwtFromCookie(request);
-      final String username;
 
       if (jwt == null) {
-        String requestedTenant = request.getHeader("X-Tenant-Id");
-        if (requestedTenant != null) {
-          tennantUtils.setTenant(requestedTenant);
-        } else {
-          TenantContext.setTenantId("public");
+        if (resolveAnonymousTenant(request, response)) {
+          filterChain.doFilter(request, response);
         }
+        return;
+      }
+      String username = extractUsernameOrNull(jwt);
+      if (username == null) {
         filterChain.doFilter(request, response);
         return;
       }
-
-      try {
-        username = jwtService.extractUsername(jwt);
-      } catch (Exception e) {
-        filterChain.doFilter(request, response);
-        return;
-      }
-
-      String tenant = jwtService.extractAllClaims(jwt).get("tennantId", String.class);
-
-      if (tenant != null) {
-        tennantUtils.setTenant(tenant);
-        // setTenant falls back to "public" for a schema that no longer exists. A token for such a
-        // tenant must not authenticate the same username there.
-        if (!tenant.equals(TenantContext.getTenantId())) {
+      switch (resolveTokenTenant(jwt, request, response)) {
+        case UNAVAILABLE -> {
+          return;
+        }
+        case MISMATCH -> {
           filterChain.doFilter(request, response);
           return;
         }
-      } else {
-        TenantContext.setTenantId("public");
+        case RESOLVED -> authenticate(request, jwt, username);
       }
-
-      if (SecurityContextHolder.getContext().getAuthentication() == null) {
-        try {
-          UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-          // A JWT request never checks a password, so the principal must not keep the hash.
-          if (userDetails instanceof CredentialsContainer container) {
-            container.eraseCredentials();
-          }
-
-          if (jwtService.isTokenValid(jwt, userDetails)) {
-            UsernamePasswordAuthenticationToken authToken =
-                new UsernamePasswordAuthenticationToken(
-                    userDetails, null, userDetails.getAuthorities());
-
-            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authToken);
-          }
-        } catch (UsernameNotFoundException e) {
-          filterChain.doFilter(request, response);
-          return;
-        }
-      }
-
       filterChain.doFilter(request, response);
     } finally {
       TenantContext.clear();
@@ -114,5 +87,77 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       }
     }
     return null;
+  }
+
+  private boolean resolveTenant(String tenant, HttpServletResponse response) throws IOException {
+    try {
+      tennantUtils.setTenant(tenant);
+      return true;
+    } catch (RuntimeException e) {
+      log.error("Cannot resolve tenant", e);
+      response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+      response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+      response.getWriter().write("{\"message\":\"Service temporarily unavailable\"}");
+      return false;
+    }
+  }
+
+  private boolean resolveAnonymousTenant(HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
+    String requestedTenant = request.getHeader("X-Tenant-Id");
+    if (requestedTenant == null) {
+      TenantContext.setTenantId("public");
+      return true;
+    }
+    return resolveTenant(requestedTenant, response);
+  }
+
+  private TenantResolution resolveTokenTenant(
+      String jwt, HttpServletRequest request, HttpServletResponse response) throws IOException {
+    String tenant = jwtService.extractAllClaims(jwt).get("tennantId", String.class);
+    if (tenant == null) {
+      TenantContext.setTenantId("public");
+      return TenantResolution.RESOLVED;
+    }
+    if (!resolveTenant(tenant, response)) {
+      return TenantResolution.UNAVAILABLE;
+    }
+    // setTenant falls back to "public" for a schema that no longer exists. A token for such a
+    // tenant must not authenticate the same username there.
+    return tenant.equals(TenantContext.getTenantId())
+        ? TenantResolution.RESOLVED
+        : TenantResolution.MISMATCH;
+  }
+
+  private void authenticate(HttpServletRequest request, String jwt, String username) {
+    if (SecurityContextHolder.getContext().getAuthentication() != null) {
+      return;
+    }
+    try {
+      UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+      // A JWT request never checks a password, so the principal must not keep the hash.
+      if (userDetails instanceof CredentialsContainer container) {
+        container.eraseCredentials();
+      }
+
+      if (jwtService.isTokenValid(jwt, userDetails)) {
+        UsernamePasswordAuthenticationToken authToken =
+            new UsernamePasswordAuthenticationToken(
+                userDetails, null, userDetails.getAuthorities());
+
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authToken);
+      }
+    } catch (UsernameNotFoundException e) {
+      log.error("Username not found, continue unauthenticated.", e);
+    }
+  }
+
+  private String extractUsernameOrNull(String jwt) {
+    try {
+      return jwtService.extractUsername(jwt);
+    } catch (Exception e) {
+      return null;
+    }
   }
 }
