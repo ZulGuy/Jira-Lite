@@ -13,8 +13,10 @@ describe('AppComponent', () => {
     app = new AppComponent({ events } as unknown as Router);
   });
 
-  it('shows the topbar before the first navigation', () => {
-    expect(app.showTopbar).toBeTrue();
+  it('does not show the topbar before the first navigation has finished', () => {
+    // The auth guard may still redirect an anonymous visitor to /login. The topbar loads data in
+    // ngOnInit, which fails with 403 without a session and used to show an error toast there.
+    expect(app.showTopbar).toBeFalse();
   });
 
   it('shows the topbar on application pages', () => {

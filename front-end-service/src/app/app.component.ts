@@ -14,7 +14,9 @@ import { isAuthRoute } from './auth-routes';
 })
 export class AppComponent {
   title = 'kanban-board-fronts-angular';
-  showTopbar = true;
+  // Hidden until the first navigation has finished: the auth guard may still redirect an
+  // anonymous visitor to /login, and the topbar's data request would fail with 403 before that.
+  showTopbar = false;
 
   constructor(private router: Router) {
     this.router.events
