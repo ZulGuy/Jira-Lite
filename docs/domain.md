@@ -21,7 +21,9 @@ and are managed by Liquibase.
 | admin_id | integer, null | References `public.users.id`; the user who created the tenant                                           |
 
 A sentinel row named `public` represents users who do not belong to any tenant yet. The names
-`public` and `pg_*` are reserved and cannot be used for a tenant.
+`public` and `pg_*` are reserved and cannot be used for a tenant. A name is also rejected if a
+tenant or any schema with that name already exists (`409`), so a creation can never reuse or
+overwrite an existing schema.
 
 ### User registry (table `public.users`)
 
@@ -127,8 +129,10 @@ These statements must hold at all times. Several of them are covered by the tena
 - A self-registered user starts in the `public` tenant with `ROLE_USER`. They have no projects and
   cannot list users.
 - Only a user who is still in `public` may create a tenant. The creator becomes `ROLE_ADMIN` of the
-  new tenant. Creation is all-or-nothing: if copying the admin into the new schema fails, the schema
-  and the registry row are removed again.
+  new tenant. The registry row is written first and claims the name, so two simultaneous requests
+  for the same name cannot both build the schema; the loser gets `409`. Creation is
+  all-or-nothing: if building the schema or copying the admin into it fails, the schema this
+  request created and the registry row are removed again, and the creator goes back to `public`.
 - A tenant is deleted only by a `ROLE_ADMIN` while working inside that very tenant. Deleting it
   removes its invitations, its registry row and its whole schema.
 - Listing users is allowed only inside a tenant, never in `public`, because the registry contains

@@ -50,6 +50,10 @@ never entities.
 - `JwtAuthenticationFilter` reads the `tennantId` claim and stores it in `TenantContext` (a
   `ThreadLocal`). Hibernate asks `SchemaTenantIdentifierResolver` for the current tenant, and
   `SchemaMultiTenantConnectionProvider` switches the connection to that schema.
+- The tenant from a token or from the `X-Tenant-Id` header is used only if a schema with that name
+  exists. The list of schema names is cached in memory (`SchemaService`, Caffeine, expires after
+  5 minutes) and is refreshed right after a tenant is created or deleted. Unknown names fall back to
+  `public`. If the list cannot be read, the filter answers `503`.
 - `TenantContext` is cleared in a `finally` block, and the connection schema is reset to `public`
   before it returns to the pool, so a tenant never leaks to the next request on the same thread or
   connection.
@@ -138,7 +142,8 @@ cd front-end-service
 npm test
 ```
 
-CI (`.github/workflows`) runs `mvn verify` for the backend and `npm run build` for the frontend.
+CI (`.github/workflows`) runs `mvn verify` for the backend, and `npm run build` and the Karma tests
+(headless Chrome) for the frontend.
 
 ## API overview
 
@@ -181,5 +186,7 @@ The diagrams are editable in [draw.io](https://www.drawio.com/): open the `.draw
   Put it behind HTTPS before exposing it to the internet.
 - Tenant schemas are created from `tenant-template.sql`; the public schema is versioned with
   Liquibase.
+- The cache of tenant schema names is local to one backend instance. With several instances a deleted
+  tenant could stay accepted on the others for up to 5 minutes. The compose setup runs one instance.
 - [`fix.md`](fix.md) documents the multi-tenancy and authentication bugs found along the way and the
   lessons from them.

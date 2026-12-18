@@ -15,7 +15,7 @@ Rule for the main agent: before reporting any task as done, run the `reviewer` s
 
 ## Layout
 The repository root is the project root:
-- `.github/workflows/`: CI (backend Maven build)
+- `.github/workflows/`: CI (backend Maven build, frontend build and Karma tests)
 - `back-end-service/`: Spring Boot app (package `com.studying.backendservice`)
 - `front-end-service/`: Angular 19 app, served by nginx in Docker
 - `monitoring/`: Prometheus scrape config and Grafana provisioning
@@ -32,7 +32,7 @@ The repository root is the project root:
 
 ## Commands
 Run backend commands from `back-end-service` (on Windows PowerShell use `.\mvnw.cmd` instead of `./mvnw`):
-- Build and test: `./mvnw verify` (needs Docker running for Testcontainers)
+- Build and test: `./mvnw verify` (needs Docker running for Testcontainers). It also runs Spotless, Checkstyle and SpotBugs; `./mvnw spotless:apply` fixes formatting
 - One test class: `./mvnw -q test -Dtest=ClassName`
 - Run locally: `./mvnw spring-boot:run` (needs the env vars listed below)
 
@@ -56,6 +56,8 @@ Frontend, from `front-end-service`: `npm install`, `npm run build`, `npm test`.
 - `TenantContext` must always be cleared at the end of a request. Never leave it set on a pooled thread.
 - `@Async` methods (see `EmailService`) run on another thread where `TenantContext` is empty. Never read tenant data inside them. Pass the needed values in as arguments.
 - Any change to tenant behaviour needs a test proving that data from tenant A is not visible to tenant B.
+- `TennantUtils.setTenant` accepts only schema names that exist; anything else becomes `public`. The names come from `SchemaService.getSchemas()`, a Caffeine cache (5 minutes, local to the instance). Call `schemaService.invalidate()` whenever a schema is created or dropped; inside a transaction it takes effect only after the commit.
+- `TennantServiceImpl.createTennant` claims the name first by writing the registry row (`tennants.name` is unique), then runs a plain `CREATE SCHEMA`. Never `DROP SCHEMA` a schema this request did not create, and never reintroduce `CREATE SCHEMA IF NOT EXISTS` as the first step of creation.
 - New tenant schemas are created from `src/main/resources/db/tenant-template.sql` (placeholder `{schema}`) by `TennantServiceImpl.createSchema`. The public schema is managed by Liquibase (`db/changelog/db.changelog-master.yaml`). Before changing a tenant table, check how existing tenant schemas get migrated, and ask me if it is not obvious.
 
 ## Naming quirk
@@ -64,12 +66,12 @@ The word is spelled `Tennant` (double n) in classes, tables and schema names (`T
 ## Security
 - Config comes from environment variables: `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SPRING_PUBLIC_DATASOURCE_USERNAME`, `SPRING_PUBLIC_DATASOURCE_PASSWORD`, `JWT_SECRET`, `MAIL_USERNAME`, `MAIL_PASSWORD`. Never hardcode values or commit them.
 - Do not read or create `environment.env` or any `.env` file.
-- Security filters must never let an exception escape `doFilterInternal`. Catch expected exceptions and decide explicitly (see `fix.md`, entries on the JWT filter).
+- Security filters must never let an exception escape `doFilterInternal`. Catch expected exceptions and decide explicitly (see `fix.md`, entries on the JWT filter). When the tenant cannot be resolved, `JwtAuthenticationFilter` writes `503` itself with `setStatus`; do not use `sendError`, because the error dispatch to `/error` is not permitted and the client would get `403`.
 - Set boolean state flags such as `enabled` or `active` explicitly on new entities. Hibernate writes the Java value, not the column default.
 
 ## Testing
 - Every behaviour change needs a test. A bug fix needs a test that failed before the fix.
-- Integration tests use Testcontainers with PostgreSQL 16 (see `BackEndServiceApplicationTests` for the setup pattern).
+- Integration tests use Testcontainers with PostgreSQL 16. Multi-tenant tests extend `AbstractTenantIntegrationTest` (two real tenant schemas, shared container); `BackEndServiceApplicationTests` shows the plain setup. MockMvc does not do error dispatch, so check status codes written by filters with a `RANDOM_PORT` test as well (see `RealServerUnavailableResponseTests`).
 - Do not weaken tests to make them pass: no removed assertions, no `@Disabled`, no changed expectations without explaining why.
 - Show test output as evidence before saying a task is done.
 
