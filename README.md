@@ -28,13 +28,13 @@ Tenants, users, projects, tasks, comments, roles and the rules that connect them
 
 ![Runtime architecture](docs/diagrams/architecture.png)
 
-| Service                            | Port | Notes                                            |
-|------------------------------------|------|--------------------------------------------------|
-| Frontend (nginx + Angular 19)      | 80   | Serves the SPA and proxies `/api` to the backend |
-| Backend (Spring Boot 3.4, Java 21) | 8080 | REST API, Actuator                               |
-| PostgreSQL 16                      | 5432 | Database `jira_lite`                             |
-| VictoriaMetrics                    | 8428 | Scrapes `/actuator/prometheus`                   |
-| Grafana                            | 3000 | JVM dashboard is provisioned                     |
+| Service                            | Port | Notes                                               |
+|------------------------------------|------|-----------------------------------------------------|
+| Frontend (nginx + Angular 19)      | 80   | Serves the SPA and proxies `/api` to the backend    |
+| Backend (Spring Boot 3.4, Java 21) | 8080 | REST API, Actuator; localhost only                  |
+| PostgreSQL 16                      | 5432 | Database `jira_lite`; localhost only                |
+| VictoriaMetrics                    | 8428 | Scrapes `/actuator/prometheus`; Docker network only |
+| Grafana                            | 3000 | JVM dashboard is provisioned; localhost only        |
 
 Backend layers: `controllers` → `services` (interface + `*Impl`) → `repositories`. Entities are
 split by schema (`publicentities`, `tenantentities`, `userentity`), and controllers return DTOs,
