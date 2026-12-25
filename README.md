@@ -57,7 +57,7 @@ never entities.
 - `TenantContext` is cleared in a `finally` block, and the connection schema is reset to `public`
   before it returns to the pool, so a tenant never leaks to the next request on the same thread or
   connection.
-- Two datasources are used: `public` (a restricted `public_user` role, see `db/init.db.sql`) and
+- Two datasources are used: `public` (a restricted `public_user` role, see `db/init.db.sh`) and
   `tenant`.
 - Isolation is covered by integration tests that check data from tenant A is not visible to tenant B
   at the repository and HTTP levels.
@@ -78,7 +78,8 @@ never entities.
 Requirements: Docker with Compose.
 
 1. Create the environment file from the template, then replace every placeholder (at minimum
-   `POSTGRES_PASSWORD`, `SPRING_DATASOURCE_PASSWORD` and `JWT_SECRET`):
+   `POSTGRES_PASSWORD`, `SPRING_DATASOURCE_PASSWORD`, `SPRING_PUBLIC_DATASOURCE_PASSWORD` and
+   `JWT_SECRET`):
 
    ```bash
    cp environment.env.example environment.env
@@ -98,6 +99,12 @@ Mail credentials are optional for a first look: without them the app works, only
 password reset emails are not delivered.
 
 `environment.env` is git-ignored. Never commit real credentials.
+
+`db/init.db.sh` creates the `public_user` role only when PostgreSQL starts on an empty volume. To
+change the password of an existing database, run `\password public_user` in `psql`
+(`docker compose exec db-jira-lite psql -U postgres -d jira_lite`) and put the same value in
+`environment.env`. If the very first initialization fails, PostgreSQL does not run the script again:
+the new volume has to be deleted and created anew, which removes its data.
 
 To stop the stack: `docker compose down`. Data lives in the `postgres_data` volume;
 `docker compose down -v` deletes it.
