@@ -155,6 +155,6 @@ class TenantHttpIsolationTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie jwtCookie(User user, String tenant) {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", tenant), user));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", tenant), user));
   }
 }

@@ -21,7 +21,7 @@ public class InvitationToken {
   private String email;
 
   @Column(nullable = false)
-  private String tennant;
+  private String tenant;
 
   @Column(nullable = false)
   private LocalDateTime expiresAt;
@@ -69,11 +69,11 @@ public class InvitationToken {
     this.token = token;
   }
 
-  public String getTennant() {
-    return tennant;
+  public String getTenant() {
+    return tenant;
   }
 
-  public void setTennant(String tennant) {
-    this.tennant = tennant;
+  public void setTenant(String tenant) {
+    this.tenant = tenant;
   }
 }

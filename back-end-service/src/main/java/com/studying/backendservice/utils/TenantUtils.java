@@ -7,12 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TennantUtils {
+public class TenantUtils {
 
   SchemaService schemaService;
 
   @Autowired
-  public TennantUtils(SchemaService schemaService) {
+  public TenantUtils(SchemaService schemaService) {
     this.schemaService = schemaService;
   }
 

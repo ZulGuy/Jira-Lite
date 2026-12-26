@@ -1,7 +1,7 @@
 package com.studying.backendservice.controllers;
 
-import com.studying.backendservice.dto.TennantDTO;
-import com.studying.backendservice.services.TennantService;
+import com.studying.backendservice.dto.TenantDTO;
+import com.studying.backendservice.services.TenantService;
 import com.studying.backendservice.services.UserService;
 import java.nio.file.AccessDeniedException;
 import java.util.List;
@@ -18,44 +18,43 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/tennants")
-public class TennantController {
+@RequestMapping("/api/tenants")
+public class TenantController {
 
-  private final TennantService tennantService;
+  private final TenantService tenantService;
   private final UserService userService;
 
   @Autowired
-  public TennantController(TennantService tennantService, UserService userService) {
-    this.tennantService = tennantService;
+  public TenantController(TenantService tenantService, UserService userService) {
+    this.tenantService = tenantService;
     this.userService = userService;
   }
 
   @GetMapping
   @PreAuthorize("@securityService.haveAdminAccess(principal)")
-  public ResponseEntity<List<TennantDTO>> getAllTennants() {
-    return new ResponseEntity<>(tennantService.getAllTennants(), HttpStatus.OK);
+  public ResponseEntity<List<TenantDTO>> getAllTenants() {
+    return new ResponseEntity<>(tenantService.getAllTenants(), HttpStatus.OK);
   }
 
   @PostMapping
-  public ResponseEntity<TennantDTO> createTennant(@RequestParam String name) {
+  public ResponseEntity<TenantDTO> createTenant(@RequestParam String name) {
     try {
-      TennantDTO tennantDTO =
-          tennantService.createTennant(name, userService.getCurrentUser().getId());
-      return new ResponseEntity<>(tennantDTO, HttpStatus.CREATED);
+      TenantDTO tenantDTO = tenantService.createTenant(name, userService.getCurrentUser().getId());
+      return new ResponseEntity<>(tenantDTO, HttpStatus.CREATED);
     } catch (AccessDeniedException e) {
       return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
   }
 
   @GetMapping("/{name}")
-  public ResponseEntity<TennantDTO> getTennantByName(@PathVariable String name) {
-    return new ResponseEntity<>(tennantService.getTennantByName(name), HttpStatus.OK);
+  public ResponseEntity<TenantDTO> getTenantByName(@PathVariable String name) {
+    return new ResponseEntity<>(tenantService.getTenantByName(name), HttpStatus.OK);
   }
 
-  @PreAuthorize("@securityService.canDeleteTennant(#id, principal)")
+  @PreAuthorize("@securityService.canDeleteTenant(#id, principal)")
   @DeleteMapping("/{id}")
-  public ResponseEntity<Void> deleteTennant(@PathVariable int id) {
-    tennantService.deleteTennant(id);
+  public ResponseEntity<Void> deleteTenant(@PathVariable int id) {
+    tenantService.deleteTenant(id);
     return new ResponseEntity<>(HttpStatus.OK);
   }
 }

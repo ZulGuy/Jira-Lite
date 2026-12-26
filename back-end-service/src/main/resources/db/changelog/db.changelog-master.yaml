@@ -68,3 +68,23 @@ databaseChangeLog:
               -- public
               CREATE INDEX IF NOT EXISTS idx_invitation_token_email_public  ON public.invitation_token(email);
               CREATE INDEX IF NOT EXISTS idx_users_email_public             ON public.users(email);
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # 003 — fix the "tennant" misspelling; RENAME keeps data, relations and grants
+  # ═══════════════════════════════════════════════════════════════════════════════
+  - changeSet:
+      id: 003-rename-tennants-to-tenants
+      author: volodymyr
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE public.tennants RENAME TO tenants;
+              ALTER SEQUENCE public.tennants_id_seq RENAME TO tenants_id_seq;
+              ALTER TABLE public.tenants RENAME CONSTRAINT tennants_pkey TO tenants_pkey;
+              ALTER TABLE public.tenants RENAME CONSTRAINT tennants_name_key TO tenants_name_key;
+              ALTER TABLE public.tenants RENAME CONSTRAINT tennants_admin_id_key TO tenants_admin_id_key;
+              ALTER TABLE public.tenants RENAME CONSTRAINT fk_tennants_admin_id TO fk_tenants_admin_id;
+              ALTER TABLE public.invitation_token RENAME COLUMN tennant TO tenant;
+              ALTER TABLE public.invitation_token
+                RENAME CONSTRAINT invitation_token_tennant_fkey TO invitation_token_tenant_fkey;

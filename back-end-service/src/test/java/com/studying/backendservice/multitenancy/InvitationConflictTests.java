@@ -38,7 +38,7 @@ class InvitationConflictTests extends AbstractTenantIntegrationTest {
   void invitingTheSameEmailTwiceReturnsBadRequestWithMessage() throws Exception {
     User admin = createUser(TENANT_A, "admin@a.io");
     jdbcTemplate.update(
-        "INSERT INTO public.invitation_token (email, token, tennant, expires_at)"
+        "INSERT INTO public.invitation_token (email, token, tenant, expires_at)"
             + " VALUES ('pending@a.io', 'pending-token', ?, NOW() + INTERVAL '1 day')",
         TENANT_A);
 
@@ -52,6 +52,6 @@ class InvitationConflictTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie jwtCookie(User user, String tenant) {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", tenant), user));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", tenant), user));
   }
 }

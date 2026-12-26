@@ -4,7 +4,7 @@ import {AuthService} from "../../services/auth.service";
 import {CommonModule} from "@angular/common";
 import {RouterLink, RouterLinkActive} from "@angular/router";
 import {TenantDTO} from "../../types/api.types";
-import {TennantService} from "../../services/tennant.service";
+import {TenantService} from "../../services/tenant.service";
 
 @Component({
   standalone: true,
@@ -21,7 +21,7 @@ export class TopbarComponent {
 
   private notifications = inject(NotificationService);
 
-  constructor(private authService: AuthService, private tennantService: TennantService) {}
+  constructor(private authService: AuthService, private tenantService: TenantService) {}
 
   isPublicPage(): boolean {
     return (localStorage.getItem('tenantId') ?? 'public') === 'public';
@@ -43,7 +43,7 @@ export class TopbarComponent {
   }
 
   ngOnInit(): void {
-    this.tennantService.getByName("public").subscribe({
+    this.tenantService.getByName("public").subscribe({
       next: (t) => {
         this.tenant.set(t);
     }

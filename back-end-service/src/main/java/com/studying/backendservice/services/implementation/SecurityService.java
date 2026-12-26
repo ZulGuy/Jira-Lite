@@ -2,9 +2,9 @@ package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.UserDTO;
-import com.studying.backendservice.entities.publicentities.Tennant;
+import com.studying.backendservice.entities.publicentities.Tenant;
 import com.studying.backendservice.entities.userentity.User;
-import com.studying.backendservice.repositories.publicrepos.PublicTennantRepository;
+import com.studying.backendservice.repositories.publicrepos.PublicTenantRepository;
 import com.studying.backendservice.repositories.tenantrepos.CommentRepository;
 import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.TaskRepository;
@@ -20,19 +20,19 @@ public class SecurityService {
   private final TaskRepository taskRepository;
   private final UserService userService;
   private final CommentRepository commentRepository;
-  private final PublicTennantRepository publicTennantRepository;
+  private final PublicTenantRepository publicTenantRepository;
 
   public SecurityService(
       ProjectUserRepository projectUserRepository,
       TaskRepository taskRepository,
       UserService userService,
       CommentRepository commentRepository,
-      PublicTennantRepository publicTennantRepository) {
+      PublicTenantRepository publicTenantRepository) {
     this.projectUserRepository = projectUserRepository;
     this.taskRepository = taskRepository;
     this.userService = userService;
     this.commentRepository = commentRepository;
-    this.publicTennantRepository = publicTennantRepository;
+    this.publicTenantRepository = publicTenantRepository;
   }
 
   public boolean haveAdminAccess(User principal) {
@@ -46,11 +46,11 @@ public class SecurityService {
   }
 
   // ROLE_ADMIN is granted per tenant, so it only counts inside the tenant being deleted.
-  public boolean canDeleteTennant(int tennantId, User principal) {
+  public boolean canDeleteTenant(int tenantId, User principal) {
     return haveAdminAccess(principal)
-        && publicTennantRepository
-            .findById(tennantId)
-            .map(Tennant::getName)
+        && publicTenantRepository
+            .findById(tenantId)
+            .map(Tenant::getName)
             .filter(name -> !name.equals("public"))
             .map(name -> name.equals(TenantContext.getTenantId()))
             .orElse(false);

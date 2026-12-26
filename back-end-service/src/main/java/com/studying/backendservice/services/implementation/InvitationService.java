@@ -54,7 +54,7 @@ public class InvitationService {
     invitation.setToken(token);
     invitation.setExpiresAt(LocalDateTime.now().plusDays(2));
     invitation.setUsed(false);
-    invitation.setTennant(currentTenant);
+    invitation.setTenant(currentTenant);
 
     tokenRepo.save(invitation);
 
@@ -97,13 +97,13 @@ public class InvitationService {
     return email;
   }
 
-  public String getTennantByToken(String token) {
+  public String getTenantByToken(String token) {
     String currentTenant = TenantContext.getTenantId();
     TenantContext.setTenantId("public");
     String tenant =
         tokenRepo
             .findByToken(token)
-            .map(InvitationToken::getTennant)
+            .map(InvitationToken::getTenant)
             .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
     TenantContext.setTenantId(currentTenant);
     return tenant;

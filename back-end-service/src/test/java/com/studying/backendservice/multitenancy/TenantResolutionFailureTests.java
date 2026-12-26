@@ -51,7 +51,7 @@ class TenantResolutionFailureTests extends AbstractTenantIntegrationTest {
   @Test
   void tokenWithTheSchemaListUnavailableIsServiceUnavailableAndNotAuthenticated() throws Exception {
     User user = new User("user@a.io", null, "user@a.io", TENANT_A, Role.ROLE_ADMIN);
-    Cookie jwt = new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", TENANT_A), user));
+    Cookie jwt = new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", TENANT_A), user));
     doThrow(new DataAccessResourceFailureException("db down"))
         .when(spiedSchemaService)
         .getSchemas();
@@ -60,12 +60,12 @@ class TenantResolutionFailureTests extends AbstractTenantIntegrationTest {
   }
 
   @Test
-  void deleteTennantInvalidatesTheAllowlistInsideItsTransaction() {
-    tennantService.createSchema("tenant_d");
-    jdbcTemplate.update("INSERT INTO public.tennants (name, status) VALUES (?, TRUE)", "tenant_d");
+  void deleteTenantInvalidatesTheAllowlistInsideItsTransaction() {
+    tenantService.createSchema("tenant_d");
+    jdbcTemplate.update("INSERT INTO public.tenants (name, status) VALUES (?, TRUE)", "tenant_d");
     Integer id =
         jdbcTemplate.queryForObject(
-            "SELECT id FROM public.tennants WHERE name = ?", Integer.class, "tenant_d");
+            "SELECT id FROM public.tenants WHERE name = ?", Integer.class, "tenant_d");
     List<Boolean> insideTransaction = new ArrayList<>();
     doAnswer(
             invocation -> {
@@ -75,7 +75,7 @@ class TenantResolutionFailureTests extends AbstractTenantIntegrationTest {
         .when(spiedSchemaService)
         .invalidate();
 
-    tennantService.deleteTennant(id);
+    tenantService.deleteTenant(id);
 
     // Inside the transaction invalidate() waits for the commit instead of clearing the cache early.
     assertThat(insideTransaction).containsExactly(true);

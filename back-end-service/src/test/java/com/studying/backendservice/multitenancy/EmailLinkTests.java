@@ -133,6 +133,6 @@ class EmailLinkTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie jwtCookie(User user) {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", TENANT_A), user));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", TENANT_A), user));
   }
 }

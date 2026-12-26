@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output, signal } from
 import { isHandledByCaller, userMessage } from '../../services/http-error';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { TennantService } from '../../services/tennant.service';
+import { TenantService } from '../../services/tenant.service';
 import { TenantDTO } from '../../types/api.types';
 
 const VALID_NAME = /^[a-z][a-z0-9_]{2,29}$/;
@@ -23,7 +23,7 @@ export class CreateTenantModalComponent {
   loading = signal(false);
   error = signal<string | null>(null);
 
-  constructor(private tennantService: TennantService) {}
+  constructor(private tenantService: TenantService) {}
 
   get nameError(): string | null {
     if (!this.name) return null;
@@ -42,7 +42,7 @@ export class CreateTenantModalComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.tennantService.create(this.name.trim()).subscribe({
+    this.tenantService.create(this.name.trim()).subscribe({
       next: (tenant) => {
         this.loading.set(false);
         this.tenantCreated.emit(tenant);

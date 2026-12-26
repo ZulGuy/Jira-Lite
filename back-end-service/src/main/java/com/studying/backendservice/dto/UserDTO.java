@@ -10,15 +10,15 @@ public class UserDTO {
   private boolean active;
   private Role role;
 
-  private String tennant;
+  private String tenant;
 
-  public UserDTO(int id, String name, String email, boolean active, Role role, String tennant) {
+  public UserDTO(int id, String name, String email, boolean active, Role role, String tenant) {
     this.id = id;
     this.name = name;
     this.email = email;
     this.active = active;
     this.role = role;
-    this.tennant = tennant;
+    this.tenant = tenant;
   }
 
   public int getId() {
@@ -53,11 +53,11 @@ public class UserDTO {
     this.role = role;
   }
 
-  public String getTennant() {
-    return tennant;
+  public String getTenant() {
+    return tenant;
   }
 
-  public void setTennant(String tennant) {
-    this.tennant = tennant;
+  public void setTenant(String tenant) {
+    this.tenant = tenant;
   }
 }

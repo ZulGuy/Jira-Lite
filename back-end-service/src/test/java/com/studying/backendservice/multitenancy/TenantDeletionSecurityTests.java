@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** A tenant can be deleted only by an administrator of that same tenant. */
 @AutoConfigureMockMvc
-class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
+class TenantDeletionSecurityTests extends AbstractTenantIntegrationTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired JwtService jwtService;
@@ -27,7 +27,7 @@ class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
 
     mockMvc
         .perform(
-            delete("/api/tennants/{id}", tennantId(TENANT_B)).cookie(jwtCookie(adminOfA, TENANT_A)))
+            delete("/api/tenants/{id}", tenantId(TENANT_B)).cookie(jwtCookie(adminOfA, TENANT_A)))
         .andExpect(status().isForbidden());
 
     assertThat(schemaExists(TENANT_B)).isTrue();
@@ -38,8 +38,7 @@ class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
     User user = saveUser(TENANT_A, "user@a.io", TENANT_A, Role.ROLE_USER);
 
     mockMvc
-        .perform(
-            delete("/api/tennants/{id}", tennantId(TENANT_A)).cookie(jwtCookie(user, TENANT_A)))
+        .perform(delete("/api/tenants/{id}", tenantId(TENANT_A)).cookie(jwtCookie(user, TENANT_A)))
         .andExpect(status().isForbidden());
 
     assertThat(schemaExists(TENANT_A)).isTrue();
@@ -51,7 +50,7 @@ class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
 
     mockMvc
         .perform(
-            delete("/api/tennants/{id}", tennantId(TENANT_A)).cookie(jwtCookie(adminOfA, TENANT_A)))
+            delete("/api/tenants/{id}", tenantId(TENANT_A)).cookie(jwtCookie(adminOfA, TENANT_A)))
         .andExpect(status().isOk());
 
     assertThat(schemaExists(TENANT_A)).isFalse();
@@ -62,21 +61,21 @@ class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
   void tenantThatSentInvitationsCanBeDeleted() throws Exception {
     User adminOfA = createUser(TENANT_A, "admin@a.io");
     jdbcTemplate.update(
-        "INSERT INTO public.invitation_token (email, token, tennant, expires_at)"
+        "INSERT INTO public.invitation_token (email, token, tenant, expires_at)"
             + " VALUES ('invited@a.io', 'invite-token', ?, NOW() + INTERVAL '1 day')",
         TENANT_A);
 
     mockMvc
         .perform(
-            delete("/api/tennants/{id}", tennantId(TENANT_A)).cookie(jwtCookie(adminOfA, TENANT_A)))
+            delete("/api/tenants/{id}", tenantId(TENANT_A)).cookie(jwtCookie(adminOfA, TENANT_A)))
         .andExpect(status().isOk());
 
     assertThat(schemaExists(TENANT_A)).isFalse();
   }
 
-  private int tennantId(String name) {
+  private int tenantId(String name) {
     return jdbcTemplate.queryForObject(
-        "SELECT id FROM public.tennants WHERE name = ?", Integer.class, name);
+        "SELECT id FROM public.tenants WHERE name = ?", Integer.class, name);
   }
 
   private boolean schemaExists(String schema) {
@@ -88,6 +87,6 @@ class TennantDeletionSecurityTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie jwtCookie(User user, String tenant) {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", tenant), user));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", tenant), user));
   }
 }

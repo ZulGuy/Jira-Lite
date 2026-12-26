@@ -1,14 +1,14 @@
 package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.dto.TennantDTO;
-import com.studying.backendservice.entities.publicentities.Tennant;
+import com.studying.backendservice.dto.TenantDTO;
+import com.studying.backendservice.entities.publicentities.Tenant;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.exceptions.ConflictException;
-import com.studying.backendservice.repositories.publicrepos.PublicTennantRepository;
+import com.studying.backendservice.repositories.publicrepos.PublicTenantRepository;
 import com.studying.backendservice.services.SchemaService;
-import com.studying.backendservice.services.TennantService;
-import com.studying.backendservice.utils.TennantCreationUtil;
+import com.studying.backendservice.services.TenantService;
+import com.studying.backendservice.utils.TenantCreationUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
@@ -27,47 +27,47 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-public class TennantServiceImpl implements TennantService {
+public class TenantServiceImpl implements TenantService {
 
   private final JdbcTemplate jdbcTemplate;
-  private final PublicTennantRepository publicTennantRepository;
+  private final PublicTenantRepository publicTenantRepository;
   private final UserServiceImpl userService;
   private final SchemaService schemaService;
-  private final TennantCreationUtil tennantCreationUtil;
+  private final TenantCreationUtil tenantCreationUtil;
   private static final Pattern VALID_NAME = Pattern.compile("^[a-z][a-z0-9_]{2,29}$");
 
   @Autowired
-  public TennantServiceImpl(
+  public TenantServiceImpl(
       JdbcTemplate jdbcTemplate,
-      PublicTennantRepository publicTennantRepository,
+      PublicTenantRepository publicTenantRepository,
       UserServiceImpl userService,
-      TennantCreationUtil tennantCreationUtil,
+      TenantCreationUtil tenantCreationUtil,
       SchemaService schemaService) {
     this.jdbcTemplate = jdbcTemplate;
-    this.publicTennantRepository = publicTennantRepository;
+    this.publicTenantRepository = publicTenantRepository;
     this.userService = userService;
-    this.tennantCreationUtil = tennantCreationUtil;
+    this.tenantCreationUtil = tenantCreationUtil;
     this.schemaService = schemaService;
   }
 
   @Override
-  public List<TennantDTO> getAllTennants() {
-    return publicTennantRepository.findAll().stream()
+  public List<TenantDTO> getAllTenants() {
+    return publicTenantRepository.findAll().stream()
         .filter(t -> !t.getName().equals("public"))
         .map(this::toDto)
         .toList();
   }
 
   @Override
-  public TennantDTO getTennantByName(String name) {
-    return publicTennantRepository
+  public TenantDTO getTenantByName(String name) {
+    return publicTenantRepository
         .findByName(name)
         .map(this::toDto)
         .orElseThrow(() -> new EntityNotFoundException("Tenant not found: " + name));
   }
 
   // Creation is deliberately not one transaction. The registry row is committed first and is the
-  // claim on the name (tennants.name is unique), so two simultaneous requests cannot both build
+  // claim on the name (tenants.name is unique), so two simultaneous requests cannot both build
   // the schema. Until a failed creation finishes rolling back, other requests can briefly see a
   // half-built tenant. The schema list cache is invalidated at the end in every case.
   //
@@ -76,18 +76,18 @@ public class TennantServiceImpl implements TennantService {
   // would drop that new schema. This needs three overlapping requests, so it is accepted instead
   // of adding locking.
   @Override
-  public TennantDTO createTennant(String name, int adminId) throws AccessDeniedException {
-    if (!userService.getPublicCurrentUser().getTennant().equals("public")
-        && userService.getPublicCurrentUser().getTennant() != null) {
+  public TenantDTO createTenant(String name, int adminId) throws AccessDeniedException {
+    if (!userService.getPublicCurrentUser().getTenant().equals("public")
+        && userService.getPublicCurrentUser().getTenant() != null) {
       throw new AccessDeniedException("You are not allowed to create tenant");
     }
     validateName(name);
 
-    TennantDTO tennantDTO;
+    TenantDTO tenantDTO;
     try {
-      tennantDTO = tennantCreationUtil.savePublicMetadata(name, adminId);
+      tenantDTO = tenantCreationUtil.savePublicMetadata(name, adminId);
     } catch (DataIntegrityViolationException e) {
-      if (publicTennantRepository.findByName(name).isPresent()) {
+      if (publicTenantRepository.findByName(name).isPresent()) {
         throw new ConflictException("Tenant name '" + name + "' already exists");
       }
       throw e;
@@ -95,7 +95,7 @@ public class TennantServiceImpl implements TennantService {
     try {
       jdbcTemplate.execute("CREATE SCHEMA " + name); // fails if it already exists
     } catch (DataAccessException e) {
-      releaseName(tennantDTO, adminId, name, e);
+      releaseName(tenantDTO, adminId, name, e);
       if (e.getCause() instanceof SQLException se && "42P06".equals(se.getSQLState())) {
         throw new ConflictException("Schema '" + name + "' already exists");
       }
@@ -105,16 +105,16 @@ public class TennantServiceImpl implements TennantService {
       createSchema(name);
       User admin = userService.getPublicUser(adminId);
       TenantContext.setTenantId(name);
-      tennantCreationUtil.copyUserToTenant(admin);
+      tenantCreationUtil.copyUserToTenant(admin);
     } catch (Exception e) {
       TenantContext.setTenantId("public");
-      rollBackCreation(tennantDTO, adminId, name, e);
+      rollBackCreation(tenantDTO, adminId, name, e);
       throw new RuntimeException("Failed to create tenant " + name, e);
     } finally {
       TenantContext.setTenantId("public");
       schemaService.invalidate();
     }
-    return tennantDTO;
+    return tenantDTO;
   }
 
   public void createSchema(String name) {
@@ -140,7 +140,7 @@ public class TennantServiceImpl implements TennantService {
       throw new IllegalArgumentException("Tenant name '" + name + "' is reserved.");
     }
 
-    if (publicTennantRepository.findByName(name).isPresent()) {
+    if (publicTenantRepository.findByName(name).isPresent()) {
       throw new ConflictException("Tenant name '" + name + "' already exists.");
     }
     Integer exists =
@@ -165,29 +165,29 @@ public class TennantServiceImpl implements TennantService {
 
   @Override
   @Transactional
-  public void deleteTennant(int id) {
-    Tennant tennant =
-        publicTennantRepository
+  public void deleteTenant(int id) {
+    Tenant tenant =
+        publicTenantRepository
             .findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Tenant not found"));
     // Both deletes share this transaction: the invitations reference the tenant row.
-    jdbcTemplate.update("DELETE FROM public.invitation_token WHERE tennant = ?", tennant.getName());
-    jdbcTemplate.update("DELETE FROM public.tennants WHERE id = ?", id);
-    jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + tennant.getName() + " CASCADE");
+    jdbcTemplate.update("DELETE FROM public.invitation_token WHERE tenant = ?", tenant.getName());
+    jdbcTemplate.update("DELETE FROM public.tenants WHERE id = ?", id);
+    jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + tenant.getName() + " CASCADE");
     schemaService.invalidate();
   }
 
   @Override
-  public TennantDTO toDto(Tennant tennant) {
-    TennantDTO dto = new TennantDTO();
-    dto.setId(tennant.getId());
-    dto.setName(tennant.getName());
-    dto.setAdminId(tennant.getAdminId() == null ? 0 : tennant.getAdminId());
-    dto.setStatus(tennant.isEnabled());
+  public TenantDTO toDto(Tenant tenant) {
+    TenantDTO dto = new TenantDTO();
+    dto.setId(tenant.getId());
+    dto.setName(tenant.getName());
+    dto.setAdminId(tenant.getAdminId() == null ? 0 : tenant.getAdminId());
+    dto.setStatus(tenant.isEnabled());
     return dto;
   }
 
-  private void rollBackCreation(TennantDTO dto, int adminId, String name, Exception cause) {
+  private void rollBackCreation(TenantDTO dto, int adminId, String name, Exception cause) {
     dropOwnSchema(name, cause);
     releaseName(dto, adminId, name, cause);
   }
@@ -201,9 +201,9 @@ public class TennantServiceImpl implements TennantService {
     }
   }
 
-  private void releaseName(TennantDTO dto, int adminId, String name, Exception cause) {
+  private void releaseName(TenantDTO dto, int adminId, String name, Exception cause) {
     try {
-      tennantCreationUtil.compensation(dto, adminId);
+      tenantCreationUtil.compensation(dto, adminId);
     } catch (Exception e) {
       log.error("Cannot release tenant {} in the registry", name, e);
       cause.addSuppressed(e);

@@ -170,7 +170,7 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
     // works here because the name sent equals the invited email.
     User admin = createUser(TENANT_A, "admin@a.io");
     jdbcTemplate.update(
-        "INSERT INTO public.invitation_token (email, token, tennant, expires_at)"
+        "INSERT INTO public.invitation_token (email, token, tenant, expires_at)"
             + " VALUES ('invited@a.io', 'invite-token', ?, NOW() + INTERVAL '1 day')",
         TENANT_A);
 
@@ -194,11 +194,11 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
     Cookie publicCookie = login("founder@x.io", "secret-password");
 
     mockMvc
-        .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(publicCookie))
+        .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(publicCookie))
         .andExpect(status().isCreated());
 
     Cookie tenantCookie = login("founder@x.io", "secret-password");
-    assertThat(jwtService.extractAllClaims(tenantCookie.getValue()).get("tennantId"))
+    assertThat(jwtService.extractAllClaims(tenantCookie.getValue()).get("tenantId"))
         .isEqualTo(NEW_TENANT);
   }
 
@@ -261,7 +261,7 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
 
   private String updateBody(int id, String email, String tenant, Role role) {
     return """
-        {"id":%d,"name":"%s","email":"%s","active":true,"role":"%s","tennant":"%s"}"""
+        {"id":%d,"name":"%s","email":"%s","active":true,"role":"%s","tenant":"%s"}"""
         .formatted(id, email, email, role, tenant);
   }
 
@@ -271,6 +271,6 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie jwtCookie(User user, String tenant) {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", tenant), user));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", tenant), user));
   }
 }

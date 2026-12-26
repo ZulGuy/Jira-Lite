@@ -46,11 +46,11 @@ public class InvitationController {
     }
 
     String email = invitationService.getEmailByToken(token);
-    String tennant = invitationService.getTennantByToken(token);
-    TenantContext.setTenantId(tennant);
-    userService.register(email, payload.getName(), payload.getPassword(), tennant);
+    String tenant = invitationService.getTenantByToken(token);
+    TenantContext.setTenantId(tenant);
+    userService.register(email, payload.getName(), payload.getPassword(), tenant);
     TenantContext.setTenantId("public");
-    userService.register(email, payload.getName(), payload.getPassword(), tennant);
+    userService.register(email, payload.getName(), payload.getPassword(), tenant);
     invitationService.markUsed(token);
 
     return ResponseEntity.ok("User created");

@@ -1,19 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TennantService } from './tennant.service';
+import { TenantService } from './tenant.service';
 import { environment } from '../../environments/environment';
 
-describe('TennantService', () => {
-  const api = `${environment.apiUrl}/api/tennants`;
-  let service: TennantService;
+describe('TenantService', () => {
+  const api = `${environment.apiUrl}/api/tenants`;
+  let service: TenantService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-    service = TestBed.inject(TennantService);
+    service = TestBed.inject(TenantService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 

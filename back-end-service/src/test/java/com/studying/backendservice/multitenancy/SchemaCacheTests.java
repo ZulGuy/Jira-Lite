@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.utils.TennantCreationUtil;
-import com.studying.backendservice.utils.TennantUtils;
+import com.studying.backendservice.utils.TenantCreationUtil;
+import com.studying.backendservice.utils.TenantUtils;
 import jakarta.servlet.http.Cookie;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -30,9 +30,9 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
 
   private static final String TENANT_C = "tenant_c";
 
-  @Autowired TennantUtils tennantUtils;
+  @Autowired TenantUtils tenantUtils;
   @Autowired MockMvc mockMvc;
-  @MockitoSpyBean TennantCreationUtil tennantCreationUtil;
+  @MockitoSpyBean TenantCreationUtil tenantCreationUtil;
 
   @AfterEach
   void cleanUp() {
@@ -43,17 +43,17 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
 
   @Test
   void knownTenantIsAcceptedAndUnknownOneFallsBackToPublic() {
-    tennantUtils.setTenant(TENANT_A);
+    tenantUtils.setTenant(TENANT_A);
     assertThat(TenantContext.getTenantId()).isEqualTo(TENANT_A);
 
-    tennantUtils.setTenant("no_such_tenant");
+    tenantUtils.setTenant("no_such_tenant");
     assertThat(TenantContext.getTenantId()).isEqualTo("public");
   }
 
   @Test
   void systemSchemasAreNeverAccepted() {
     for (String schema : new String[] {"pg_catalog", "information_schema", "pg_toast"}) {
-      tennantUtils.setTenant(schema);
+      tenantUtils.setTenant(schema);
 
       assertThat(TenantContext.getTenantId()).as(schema).isEqualTo("public");
     }
@@ -65,32 +65,32 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
 
     // Created behind the application's back, so nothing invalidates the cache.
     jdbcTemplate.execute("CREATE SCHEMA " + TENANT_C);
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo("public");
 
     schemaService.invalidate();
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo(TENANT_C);
   }
 
   @Test
   void deletedTenantIsRejectedImmediately() {
-    tennantService.createSchema(TENANT_C);
-    jdbcTemplate.update("INSERT INTO public.tennants (name, status) VALUES (?, TRUE)", TENANT_C);
+    tenantService.createSchema(TENANT_C);
+    jdbcTemplate.update("INSERT INTO public.tenants (name, status) VALUES (?, TRUE)", TENANT_C);
     schemaService.invalidate();
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo(TENANT_C);
     Integer id =
         jdbcTemplate.queryForObject(
-            "SELECT id FROM public.tennants WHERE name = ?", Integer.class, TENANT_C);
+            "SELECT id FROM public.tenants WHERE name = ?", Integer.class, TENANT_C);
 
-    tennantService.deleteTennant(id);
+    tenantService.deleteTenant(id);
 
-    // No TTL wait and no manual invalidate: the commit of deleteTennant has to clear the cache.
-    tennantUtils.setTenant(TENANT_C);
+    // No TTL wait and no manual invalidate: the commit of deleteTenant has to clear the cache.
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo("public");
     // The other tenants are unaffected.
-    tennantUtils.setTenant(TENANT_A);
+    tenantUtils.setTenant(TENANT_A);
     assertThat(TenantContext.getTenantId()).isEqualTo(TENANT_A);
   }
 
@@ -100,10 +100,10 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
     schemaService.getSchemas();
 
     mockMvc
-        .perform(post("/api/tennants").param("name", TENANT_C).cookie(founder))
+        .perform(post("/api/tenants").param("name", TENANT_C).cookie(founder))
         .andExpect(status().isCreated());
 
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo(TENANT_C);
   }
 
@@ -117,15 +117,15 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
               cachedWhileHalfCreated.set(loadSchemasOnAnotherThread().contains(TENANT_C));
               throw new IllegalStateException("copy failed");
             })
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .copyUserToTenant(any());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", TENANT_C).cookie(founder))
+        .perform(post("/api/tenants").param("name", TENANT_C).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     assertThat(cachedWhileHalfCreated).isTrue();
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo("public");
     assertThat(schemaCount(TENANT_C)).isZero();
     assertThat(tenantRows(TENANT_C)).isZero();
@@ -138,17 +138,17 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
             invocation -> {
               throw new IllegalStateException("registry write failed");
             })
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .savePublicMetadata(anyString(), anyInt());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", TENANT_C).cookie(founder))
+        .perform(post("/api/tenants").param("name", TENANT_C).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     // The registry row is written first, so a failure there happens before any schema exists.
     assertThat(schemaCount(TENANT_C)).isZero();
     assertThat(tenantRows(TENANT_C)).isZero();
-    tennantUtils.setTenant(TENANT_C);
+    tenantUtils.setTenant(TENANT_C);
     assertThat(TenantContext.getTenantId()).isEqualTo("public");
   }
 
@@ -160,7 +160,7 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
 
     int status =
         mockMvc
-            .perform(post("/api/tennants").param("name", TENANT_A).cookie(founder))
+            .perform(post("/api/tenants").param("name", TENANT_A).cookie(founder))
             .andReturn()
             .getResponse()
             .getStatus();
@@ -206,6 +206,6 @@ class SchemaCacheTests extends AbstractTenantIntegrationTest {
 
   private int tenantRows(String name) {
     return jdbcTemplate.queryForObject(
-        "SELECT count(*) FROM public.tennants WHERE name = ?", Integer.class, name);
+        "SELECT count(*) FROM public.tenants WHERE name = ?", Integer.class, name);
   }
 }

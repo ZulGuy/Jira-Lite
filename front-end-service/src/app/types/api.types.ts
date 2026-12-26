@@ -21,7 +21,7 @@ export interface UserDTO {
   email: string;
   active: boolean;
   role: Role;
-  tennant: string;
+  tenant: string;
 }
 
 export interface CommentDTO {

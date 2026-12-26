@@ -33,7 +33,7 @@ export class AuthService {
     }).pipe(
       tap(response => {
         const payload = JSON.parse(atob(response.token.split('.')[1]));
-        localStorage.setItem('tenantId', payload.tennantId || 'public');
+        localStorage.setItem('tenantId', payload.tenantId || 'public');
       })
     );
   }

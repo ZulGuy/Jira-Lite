@@ -7,7 +7,7 @@ import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.services.implementation.JwtService;
-import com.studying.backendservice.utils.TennantUtils;
+import com.studying.backendservice.utils.TenantUtils;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
@@ -38,7 +38,7 @@ public class AuthController {
   private final AuthenticationManager authenticationManager;
   private final JwtService jwtService;
   private final UserService userService;
-  private final TennantUtils tennantUtils;
+  private final TenantUtils tenantUtils;
   private final PasswordEncoder passwordEncoder;
   // Hash of a throwaway password, checked when the email is unknown so that the response takes as
   // long as one for a wrong password.
@@ -49,12 +49,12 @@ public class AuthController {
       AuthenticationManager authenticationManager,
       JwtService jwtService,
       UserService userService,
-      TennantUtils tennantUtils,
+      TenantUtils tenantUtils,
       PasswordEncoder passwordEncoder) {
     this.authenticationManager = authenticationManager;
     this.jwtService = jwtService;
     this.userService = userService;
-    this.tennantUtils = tennantUtils;
+    this.tenantUtils = tenantUtils;
     this.passwordEncoder = passwordEncoder;
     this.dummyHash = passwordEncoder.encode("timing-equalizer");
   }
@@ -64,7 +64,7 @@ public class AuthController {
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
-    tennantUtils.setTenant("public");
+    tenantUtils.setTenant("public");
     String tenant =
         userService
             .findByUsername(request.getEmail())
@@ -73,8 +73,8 @@ public class AuthController {
                   passwordEncoder.matches(request.getPassword(), dummyHash);
                   return new BadCredentialsException("Unknown email");
                 })
-            .getTennant();
-    tennantUtils.setTenant(tenant);
+            .getTenant();
+    tenantUtils.setTenant(tenant);
     log.info("request login {}", request.getEmail());
     log.info("TenantContext: {}", TenantContext.getTenantId());
     Authentication authentication =
@@ -83,7 +83,7 @@ public class AuthController {
     log.info("request login {}", request.getEmail());
     var user = (User) authentication.getPrincipal();
     Map<String, Object> claims = new HashMap<>();
-    claims.put("tennantId", user.getTenant());
+    claims.put("tenantId", user.getTenant());
     claims.put("role", user.getAuthorities());
     String token = jwtService.generateToken(claims, user);
     ResponseCookie jwtCookie =
@@ -118,7 +118,7 @@ public class AuthController {
 
   @PostMapping("/register")
   public ResponseEntity<String> register(@RequestBody AuthRequest request) {
-    tennantUtils.setTenant("public");
+    tenantUtils.setTenant("public");
 
     if (userService.findByUsername(request.getEmail()).isPresent()) {
       return ResponseEntity.badRequest().body("Username already exists");
@@ -139,15 +139,15 @@ public class AuthController {
           userService
               .findByUsername(user.getUsername())
               .orElseThrow(() -> new EntityNotFoundException("User not found"));
-      if (dto.getTennant().equals("public")) {
-        return ResponseEntity.badRequest().body("User is not in any tennant");
+      if (dto.getTenant().equals("public")) {
+        return ResponseEntity.badRequest().body("User is not in any tenant");
       }
-      claimsMap.put("tennantId", dto.getTennant());
-      tennantUtils.setTenant(dto.getTennant());
+      claimsMap.put("tenantId", dto.getTenant());
+      tenantUtils.setTenant(dto.getTenant());
       return getStringResponseEntity(claimsMap, user);
     }
-    claimsMap.put("tennantId", "public");
-    tennantUtils.setTenant("public");
+    claimsMap.put("tenantId", "public");
+    tenantUtils.setTenant("public");
     return getStringResponseEntity(claimsMap, user);
   }
 

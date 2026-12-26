@@ -5,7 +5,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.utils.TennantCreationUtil;
+import com.studying.backendservice.utils.TenantCreationUtil;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ class ParallelTenantCreationTests extends AbstractTenantIntegrationTest {
   private static final String NEW_TENANT = "tenant_race";
 
   @Autowired MockMvc mockMvc;
-  @MockitoSpyBean TennantCreationUtil tennantCreationUtil;
+  @MockitoSpyBean TenantCreationUtil tenantCreationUtil;
 
   @AfterEach
   void cleanUp() {
@@ -50,7 +50,7 @@ class ParallelTenantCreationTests extends AbstractTenantIntegrationTest {
               bothValidated.await(10, TimeUnit.SECONDS);
               return invocation.callRealMethod();
             })
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .savePublicMetadata(
             org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt());
 
@@ -64,7 +64,7 @@ class ParallelTenantCreationTests extends AbstractTenantIntegrationTest {
         .isEqualTo(1);
     assertThat(
             jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM public.tennants WHERE name = ?", Integer.class, NEW_TENANT))
+                "SELECT count(*) FROM public.tenants WHERE name = ?", Integer.class, NEW_TENANT))
         .isEqualTo(1);
   }
 
@@ -76,7 +76,7 @@ class ParallelTenantCreationTests extends AbstractTenantIntegrationTest {
         Callable<Integer> request =
             () ->
                 mockMvc
-                    .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(cookie))
+                    .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(cookie))
                     .andReturn()
                     .getResponse()
                     .getStatus();

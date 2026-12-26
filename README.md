@@ -47,7 +47,7 @@ never entities.
 - The `public` schema holds the tenant registry and the users registry. It is managed by Liquibase
   (`db/changelog/db.changelog-master.yaml`).
 - Each tenant schema is created from `db/tenant-template.sql` when a tenant is created.
-- `JwtAuthenticationFilter` reads the `tennantId` claim and stores it in `TenantContext` (a
+- `JwtAuthenticationFilter` reads the `tenantId` claim and stores it in `TenantContext` (a
   `ThreadLocal`). Hibernate asks `SchemaTenantIdentifierResolver` for the current tenant, and
   `SchemaMultiTenantConnectionProvider` switches the connection to that schema.
 - The tenant from a token or from the `X-Tenant-Id` header is used only if a schema with that name
@@ -166,7 +166,7 @@ All endpoints except those marked public require a valid JWT cookie.
 | Prefix                                     | Purpose                                                                                      |
 |--------------------------------------------|----------------------------------------------------------------------------------------------|
 | `/api/auth`                                | `login`, `logout`, `register`, `forgot-password`, `reset-password` (public), `switch-tenant` |
-| `/api/tennants`                            | List, create, get and delete tenants                                                         |
+| `/api/tenants`                            | List, create, get and delete tenants                                                         |
 | `/api/users`                               | Users of the current tenant, roles, activation                                               |
 | `/api/projects`                            | Project CRUD                                                                                 |
 | `/api/projects/{projectId}/users`          | Project members and their roles                                                              |
@@ -194,8 +194,6 @@ The diagrams are editable in [draw.io](https://www.drawio.com/): open the `.draw
 
 ## Notes and known limitations
 
-- The word *tenant* is spelled `Tennant` in classes, tables and schema names (`TennantService`,
-  `public.tennants`). It is kept as is for consistency across the code and database.
 - Cookies are issued without the `Secure` flag, so the app is meant to run over plain HTTP locally.
   Put it behind HTTPS before exposing it to the internet.
 - Tenant schemas are created from `tenant-template.sql`; the public schema is versioned with

@@ -56,12 +56,9 @@ Frontend, from `front-end-service`: `npm install`, `npm run build`, `npm test`.
 - `TenantContext` must always be cleared at the end of a request. Never leave it set on a pooled thread.
 - `@Async` methods (see `EmailService`) run on another thread where `TenantContext` is empty. Never read tenant data inside them. Pass the needed values in as arguments.
 - Any change to tenant behaviour needs a test proving that data from tenant A is not visible to tenant B.
-- `TennantUtils.setTenant` accepts only schema names that exist; anything else becomes `public`. The names come from `SchemaService.getSchemas()`, a Caffeine cache (5 minutes, local to the instance). Call `schemaService.invalidate()` whenever a schema is created or dropped; inside a transaction it takes effect only after the commit.
-- `TennantServiceImpl.createTennant` claims the name first by writing the registry row (`tennants.name` is unique), then runs a plain `CREATE SCHEMA`. Never `DROP SCHEMA` a schema this request did not create, and never reintroduce `CREATE SCHEMA IF NOT EXISTS` as the first step of creation.
-- New tenant schemas are created from `src/main/resources/db/tenant-template.sql` (placeholder `{schema}`) by `TennantServiceImpl.createSchema`. The public schema is managed by Liquibase (`db/changelog/db.changelog-master.yaml`). Before changing a tenant table, check how existing tenant schemas get migrated, and ask me if it is not obvious.
-
-## Naming quirk
-The word is spelled `Tennant` (double n) in classes, tables and schema names (`TennantService`, `public.tennants`). Keep that spelling for consistency. Do not rename it unless I ask.
+- `TenantUtils.setTenant` accepts only schema names that exist; anything else becomes `public`. The names come from `SchemaService.getSchemas()`, a Caffeine cache (5 minutes, local to the instance). Call `schemaService.invalidate()` whenever a schema is created or dropped; inside a transaction it takes effect only after the commit.
+- `TenantServiceImpl.createTenant` claims the name first by writing the registry row (`tenants.name` is unique), then runs a plain `CREATE SCHEMA`. Never `DROP SCHEMA` a schema this request did not create, and never reintroduce `CREATE SCHEMA IF NOT EXISTS` as the first step of creation.
+- New tenant schemas are created from `src/main/resources/db/tenant-template.sql` (placeholder `{schema}`) by `TenantServiceImpl.createSchema`. The public schema is managed by Liquibase (`db/changelog/db.changelog-master.yaml`). Before changing a tenant table, check how existing tenant schemas get migrated, and ask me if it is not obvious.
 
 ## Security
 - Config comes from environment variables: `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SPRING_PUBLIC_DATASOURCE_USERNAME`, `SPRING_PUBLIC_DATASOURCE_PASSWORD`, `JWT_SECRET`, `MAIL_USERNAME`, `MAIL_PASSWORD`. Never hardcode values or commit them.

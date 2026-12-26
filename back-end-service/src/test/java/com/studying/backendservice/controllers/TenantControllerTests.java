@@ -1,7 +1,7 @@
-package com.studying.backendservice.services;
+package com.studying.backendservice.controllers;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class TennantServiceImplTests {}
+public class TenantControllerTests {}

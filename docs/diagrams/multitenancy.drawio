@@ -10,7 +10,7 @@
         <mxCell id="client" value="Client&lt;br&gt;&lt;small&gt;JWT in HttpOnly cookie&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#F2F4F7;strokeColor=#B8C0CC;fontColor=#1B1F24;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="200" height="70" as="geometry"/>
         </mxCell>
-        <mxCell id="jwtfilter" value="JwtAuthenticationFilter&lt;br&gt;&lt;small&gt;reads tennantId claim&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;" vertex="1" parent="1">
+        <mxCell id="jwtfilter" value="JwtAuthenticationFilter&lt;br&gt;&lt;small&gt;reads tenantId claim&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;" vertex="1" parent="1">
           <mxGeometry x="340" y="90" width="200" height="70" as="geometry"/>
         </mxCell>
         <mxCell id="ctrl" value="Controller&lt;br&gt;&lt;small&gt;@PreAuthorize&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;" vertex="1" parent="1">

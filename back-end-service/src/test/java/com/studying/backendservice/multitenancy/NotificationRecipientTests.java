@@ -104,6 +104,6 @@ class NotificationRecipientTests extends AbstractTenantIntegrationTest {
   }
 
   private Cookie aliceCookie() {
-    return new Cookie("jwt", jwtService.generateToken(Map.of("tennantId", TENANT_A), alice));
+    return new Cookie("jwt", jwtService.generateToken(Map.of("tenantId", TENANT_A), alice));
   }
 }

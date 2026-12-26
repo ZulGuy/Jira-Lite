@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.utils.TennantCreationUtil;
+import com.studying.backendservice.utils.TenantCreationUtil;
 import jakarta.servlet.http.Cookie;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -35,7 +35,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
   private static final String ORPHAN = "orphan_schema";
 
   @Autowired MockMvc mockMvc;
-  @MockitoSpyBean TennantCreationUtil tennantCreationUtil;
+  @MockitoSpyBean TenantCreationUtil tenantCreationUtil;
   @MockitoSpyBean JdbcTemplate jdbcTemplateSpy;
 
   @AfterEach
@@ -51,7 +51,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     Cookie founder = registerAndLogin("founder@x.io");
 
     mockMvc
-        .perform(post("/api/tennants").param("name", TENANT_A).cookie(founder))
+        .perform(post("/api/tenants").param("name", TENANT_A).cookie(founder))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.message").value("Tenant name 'tenant_a' already exists."));
   }
@@ -63,7 +63,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     for (String name : new String[] {"public", "pg_catalog", "pg_custom", "Bad-Name", "ab"}) {
       int rowsBefore = tenantRows(name);
       mockMvc
-          .perform(post("/api/tennants").param("name", name).cookie(founder))
+          .perform(post("/api/tenants").param("name", name).cookie(founder))
           .andExpect(status().isBadRequest());
       assertThat(tenantRows(name)).as(name).isEqualTo(rowsBefore);
     }
@@ -74,7 +74,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     Cookie founder = registerAndLogin("founder@x.io");
 
     mockMvc
-        .perform(post("/api/tennants").param("name", "public").cookie(founder))
+        .perform(post("/api/tenants").param("name", "public").cookie(founder))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("Tenant name 'public' is reserved."));
   }
@@ -87,7 +87,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     jdbcTemplate.execute("INSERT INTO " + ORPHAN + ".precious VALUES (1)");
 
     mockMvc
-        .perform(post("/api/tennants").param("name", ORPHAN).cookie(founder))
+        .perform(post("/api/tenants").param("name", ORPHAN).cookie(founder))
         .andExpect(status().isConflict());
 
     assertThat(
@@ -102,7 +102,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     Cookie founder = registerAndLogin("founder@x.io");
 
     mockMvc
-        .perform(post("/api/tennants").param("name", "information_schema").cookie(founder))
+        .perform(post("/api/tenants").param("name", "information_schema").cookie(founder))
         .andExpect(status().isConflict());
 
     assertThat(tenantRows("information_schema")).isZero();
@@ -118,11 +118,11 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
   void failedCopyOfTheAdminDropsTheSchemaReleasesTheNameAndResetsTheAdmin() throws Exception {
     Cookie founder = registerAndLogin("founder@x.io");
     doThrow(new IllegalStateException("copy failed"))
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .copyUserToTenant(any());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+        .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     assertThat(schemaCount(NEW_TENANT)).isZero();
@@ -137,14 +137,14 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
   void failureOfTheCompensationStillDropsTheSchema() throws Exception {
     Cookie founder = registerAndLogin("founder@x.io");
     doThrow(new IllegalStateException("copy failed"))
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .copyUserToTenant(any());
     doThrow(new IllegalStateException("compensation failed"))
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .compensation(any(), anyInt());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+        .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     // The registry row stays (its release failed), but the half-built schema must not.
@@ -160,12 +160,12 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
             "SELECT id FROM public.users WHERE email = 'founder@x.io'", Integer.class);
     // admin_id is unique too: this makes the insert for NEW_TENANT violate that constraint.
     jdbcTemplate.update(
-        "INSERT INTO public.tennants (name, status, admin_id) VALUES ('other_company', TRUE, ?)",
+        "INSERT INTO public.tenants (name, status, admin_id) VALUES ('other_company', TRUE, ?)",
         founderId);
 
     int status =
         mockMvc
-            .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+            .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
             .andReturn()
             .getResponse()
             .getStatus();
@@ -185,11 +185,11 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
               cachedWhileHalfBuilt.set(loadSchemasOnAnotherThread().contains(NEW_TENANT));
               throw new IllegalStateException("copy failed");
             })
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .copyUserToTenant(any());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+        .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     assertThat(cachedWhileHalfBuilt).isTrue();
@@ -205,7 +205,7 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
 
     int status =
         mockMvc
-            .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+            .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
             .andReturn()
             .getResponse()
             .getStatus();
@@ -231,11 +231,11 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
               jdbcTemplate.execute("INSERT INTO " + ORPHAN + ".precious VALUES (1)");
               return invocation.callRealMethod();
             })
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .savePublicMetadata(anyString(), anyInt());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", ORPHAN).cookie(founder))
+        .perform(post("/api/tenants").param("name", ORPHAN).cookie(founder))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.message").value("Schema '" + ORPHAN + "' already exists"));
 
@@ -257,11 +257,11 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
     jdbcTemplate.execute("CREATE SCHEMA " + ORPHAN);
     jdbcTemplate.execute("CREATE TABLE " + ORPHAN + ".precious (id int)");
     doThrow(new IllegalStateException("copy failed"))
-        .when(tennantCreationUtil)
+        .when(tenantCreationUtil)
         .copyUserToTenant(any());
 
     mockMvc
-        .perform(post("/api/tennants").param("name", NEW_TENANT).cookie(founder))
+        .perform(post("/api/tenants").param("name", NEW_TENANT).cookie(founder))
         .andExpect(status().is5xxServerError());
 
     assertThat(schemaCount(NEW_TENANT)).isZero();
@@ -300,6 +300,6 @@ class TenantCreationSafetyTests extends AbstractTenantIntegrationTest {
 
   private int tenantRows(String name) {
     return jdbcTemplate.queryForObject(
-        "SELECT count(*) FROM public.tennants WHERE name = ?", Integer.class, name);
+        "SELECT count(*) FROM public.tenants WHERE name = ?", Integer.class, name);
   }
 }

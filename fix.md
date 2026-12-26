@@ -63,10 +63,10 @@ TenantContext.setTenantId("public"); // only reached if tenant not found
 
 ## 4. Multi-tenancy — New tenant schema not used during registration
 
-**File:** `TennantServiceImpl.java` + `AuthController.java`  
+**File:** `TenantServiceImpl.java` + `AuthController.java`  
 **Symptom:** Users registered with `user@newTenant` appeared in `public.users` instead of `newTenant.users`.  
-**Root cause:** Before `TennantServiceImpl` was wired into `register()`, the new schema did not exist at all when `setTenant()` ran. Without the schema in `information_schema.schemata`, the lookup returned nothing, and `TenantContext` fell back to "public". The user was saved there.  
-**Fix:** Call `tennantService.createTennant(tenant)` **before** `setTenant(tenant)` in `register()`.  
+**Root cause:** Before `TenantServiceImpl` was wired into `register()`, the new schema did not exist at all when `setTenant()` ran. Without the schema in `information_schema.schemata`, the lookup returned nothing, and `TenantContext` fell back to "public". The user was saved there.  
+**Fix:** Call `tenantService.createTenant(tenant)` **before** `setTenant(tenant)` in `register()`.  
 **Lesson:** In schema-per-tenant multi-tenancy, the schema must exist **before** you try to resolve the connection context for it. Order matters: create → resolve → save.
 
 ---
@@ -261,7 +261,7 @@ if (newRoles.isEmpty()) {
 | 1 | `AuthController.java` | Spring Security | Java `boolean` defaults to `false`; `setEnabled(true)` was missing |
 | 2 | `JwtAuthenticationFilter.java` | Spring Security | `UsernameNotFoundException` not caught in filter → 403 |
 | 3 | `AuthController.java` + Filter | Multi-tenancy | Loop fallback inside `else` branch, not after loop |
-| 4 | `TennantServiceImpl` + Controller | Multi-tenancy | Schema created after tenant was resolved (wrong order) |
+| 4 | `TenantServiceImpl` + Controller | Multi-tenancy | Schema created after tenant was resolved (wrong order) |
 | 5 | `SchemaMultiTenantConnectionProvider.java` | Multi-tenancy | `search_path` not reset before connection pool return |
 | 6 | `pom.xml` | Docker/Spring Boot | `liquibase-core` jar missing; autoconfiguration silently skipped |
 | 7 | `nginx.conf` | Docker | `http {}` wrapper illegal inside `conf.d/` |

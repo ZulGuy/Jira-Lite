@@ -1,6 +1,6 @@
 package com.studying.backendservice.dto;
 
-public class TennantDTO {
+public class TenantDTO {
 
   private int id;
   private String name;

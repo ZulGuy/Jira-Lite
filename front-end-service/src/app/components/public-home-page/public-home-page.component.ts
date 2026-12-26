@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { NotificationService } from '../../services/notification.service';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
-import { TennantService } from '../../services/tennant.service';
+import { TenantService } from '../../services/tenant.service';
 import { TenantDTO, UserDTO } from '../../types/api.types';
 import { CreateTenantModalComponent } from '../create-tenant-modal/create-tenant-modal.component';
 
@@ -26,15 +26,15 @@ export class PublicHomePageComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private tennantService: TennantService
+    private tenantService: TenantService
   ) {}
 
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
-    const userTennant = this.user?.tennant;
+    const userTenant = this.user?.tenant;
 
-    if (userTennant && userTennant !== 'public') {
-      this.tennantService.getByName(userTennant).subscribe({
+    if (userTenant && userTenant !== 'public') {
+      this.tenantService.getByName(userTenant).subscribe({
         next: (t) => {
           this.tenant.set(t);
           this.tenantLoading.set(false);
@@ -51,7 +51,7 @@ export class PublicHomePageComponent implements OnInit {
 
   /** User already belongs to a tenant (as creator or invitee). */
   get hasTenant(): boolean {
-    return !!this.user?.tennant && this.user.tennant !== 'public';
+    return !!this.user?.tenant && this.user.tenant !== 'public';
   }
 
   /** User is the admin (creator) of the tenant. */
@@ -74,7 +74,7 @@ export class PublicHomePageComponent implements OnInit {
     const t = this.tenant();
     if (!t) return;
     this.disabling.set(true);
-    this.tennantService.delete(t.id).subscribe({
+    this.tenantService.delete(t.id).subscribe({
       next: () => { window.location.href = '/'; },
       error: err => {
         this.disabling.set(false);

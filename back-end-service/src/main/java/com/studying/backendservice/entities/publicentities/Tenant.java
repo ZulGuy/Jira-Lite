@@ -9,8 +9,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 
 @Entity
-@Table(name = "tennants")
-public class Tennant {
+@Table(name = "tenants")
+public class Tenant {
 
   @Getter
   @Id
@@ -28,12 +28,12 @@ public class Tennant {
   @Column(name = "admin_id")
   private Integer adminId;
 
-  public Tennant(String name, int adminId) {
+  public Tenant(String name, int adminId) {
     this.name = name;
     this.adminId = adminId;
   }
 
-  protected Tennant() {}
+  protected Tenant() {}
 
   public boolean isEnabled() {
     return status;

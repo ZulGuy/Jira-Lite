@@ -5,8 +5,8 @@ import { Observable } from 'rxjs';
 import { TenantDTO } from '../types/api.types';
 
 @Injectable({ providedIn: 'root' })
-export class TennantService {
-  private api = `${environment.apiUrl}/api/tennants`;
+export class TenantService {
+  private api = `${environment.apiUrl}/api/tenants`;
 
   constructor(private http: HttpClient) {}
 

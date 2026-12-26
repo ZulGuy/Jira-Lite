@@ -44,7 +44,7 @@ describe('AuthService', () => {
     it('stores the tenant id taken from the JWT payload', () => {
       service.login({ email: 'a@b.c', password: 'x' }).subscribe();
       httpMock.expectOne(`${environment.apiUrl}/api/auth/login`)
-        .flush({ token: jwtWith({ tennantId: 'acme' }) });
+        .flush({ token: jwtWith({ tenantId: 'acme' }) });
       expect(localStorage.getItem('tenantId')).toBe('acme');
     });
 

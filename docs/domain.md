@@ -11,7 +11,7 @@ and are managed by Liquibase.
 
 ## Public schema (shared by all tenants)
 
-### Tenant (table `public.tennants`)
+### Tenant (table `public.tenants`)
 
 | Field    | Type          | Notes                                                                                                   |
 |----------|---------------|---------------------------------------------------------------------------------------------------------|
@@ -34,7 +34,7 @@ overwrite an existing schema.
 | username    | text, unique | Same value as the email for self-registered users; this is what the user types to log in |
 | password    | text         | BCrypt hash, never returned by the API                                                   |
 | role        | text         | `ROLE_USER` or `ROLE_ADMIN`                                                              |
-| tenant_name | text         | References `tennants.name`; `public` until the user joins or creates a tenant            |
+| tenant_name | text         | References `tenants.name`; `public` until the user joins or creates a tenant            |
 | active      | boolean      | Inactive users cannot log in                                                             |
 
 The registry is how the login finds the user's tenant: the username is looked up in `public`, then
@@ -47,7 +47,7 @@ the request continues in the tenant stored in `tenant_name`.
 | id         | integer      |                                       |
 | email      | text         | The invited address                   |
 | token      | text, unique | Random UUID                           |
-| tennant    | text         | The tenant the invited user will join |
+| tenant    | text         | The tenant the invited user will join |
 | used       | boolean      |                                       |
 | expires_at | timestamp    | Two days after creation               |
 
@@ -113,7 +113,7 @@ These statements must hold at all times. Several of them are covered by the tena
   connection or thread.
 - **One tenant per user.** `users.tenant_name` in the registry is the single source of truth for
   where a user lives. The tenant copy of the user must match it.
-- **Schema equals tenant.** Every row in `public.tennants` (except `public`) has exactly one schema
+- **Schema equals tenant.** Every row in `public.tenants` (except `public`) has exactly one schema
   with the same name, and the other way round.
 - **No leaked secrets.** Password hashes never leave the backend.
 - **Membership is unique.** A user has at most one membership per project, and roles are a set (no

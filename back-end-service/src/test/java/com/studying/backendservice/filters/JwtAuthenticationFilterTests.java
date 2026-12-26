@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.services.implementation.JwtService;
-import com.studying.backendservice.utils.TennantUtils;
+import com.studying.backendservice.utils.TenantUtils;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
@@ -40,7 +40,7 @@ class JwtAuthenticationFilterTests {
 
   @Mock JwtService jwtService;
   @Mock UserDetailsService userDetailsService;
-  @Mock TennantUtils tennantUtils;
+  @Mock TenantUtils tenantUtils;
   @Mock FilterChain chain;
   @Mock Claims claims;
 
@@ -55,7 +55,7 @@ class JwtAuthenticationFilterTests {
 
   @BeforeEach
   void setup() {
-    filter = new JwtAuthenticationFilter(jwtService, userDetailsService, tennantUtils);
+    filter = new JwtAuthenticationFilter(jwtService, userDetailsService, tenantUtils);
     SecurityContextHolder.clearContext();
   }
 
@@ -94,6 +94,18 @@ class JwtAuthenticationFilterTests {
   }
 
   @Test
+  void tokenWithoutATenantClaimContinuesOnceWithoutAuthentication() throws Exception {
+    // Such a token must not fall back to the public schema as the same user.
+    tokenForTenant(null);
+
+    filter.doFilter(request, response, chain);
+
+    assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    verify(chain, times(1)).doFilter(request, response);
+    verify(userDetailsService, never()).loadUserByUsername(anyString());
+  }
+
+  @Test
   void unknownUserContinuesOnceWithoutAuthentication() throws Exception {
     tokenForTenant("tenant_a");
     tenantResolvesTo("tenant_a");
@@ -115,7 +127,7 @@ class JwtAuthenticationFilterTests {
 
     assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     verify(chain, times(1)).doFilter(request, response);
-    verify(tennantUtils, never()).setTenant(anyString());
+    verify(tenantUtils, never()).setTenant(anyString());
   }
 
   @Test
@@ -138,7 +150,7 @@ class JwtAuthenticationFilterTests {
   void schemaListUnavailableForATokenAnswers503AndDoesNotContinue() throws Exception {
     tokenForTenant("tenant_a");
     doThrow(new DataAccessResourceFailureException("db down"))
-        .when(tennantUtils)
+        .when(tenantUtils)
         .setTenant(anyString());
 
     filter.doFilter(request, response, chain);
@@ -152,7 +164,7 @@ class JwtAuthenticationFilterTests {
   void schemaListUnavailableForATenantHeaderAnswers503AndDoesNotContinue() throws Exception {
     request.addHeader("X-Tenant-Id", "tenant_a");
     doThrow(new DataAccessResourceFailureException("db down"))
-        .when(tennantUtils)
+        .when(tenantUtils)
         .setTenant(anyString());
 
     filter.doFilter(request, response, chain);
@@ -174,7 +186,7 @@ class JwtAuthenticationFilterTests {
     filter.doFilter(request, response, chain);
 
     verify(chain, times(1)).doFilter(request, response);
-    verify(tennantUtils, never()).setTenant(anyString());
+    verify(tenantUtils, never()).setTenant(anyString());
   }
 
   @Test
@@ -193,7 +205,7 @@ class JwtAuthenticationFilterTests {
     request.setCookies(new Cookie("jwt", TOKEN));
     lenient().when(jwtService.extractUsername(TOKEN)).thenReturn(USERNAME);
     lenient().when(jwtService.extractAllClaims(TOKEN)).thenReturn(claims);
-    lenient().when(claims.get("tennantId", String.class)).thenReturn(tenantClaim);
+    lenient().when(claims.get("tenantId", String.class)).thenReturn(tenantClaim);
   }
 
   private void tenantResolvesTo(String tenant) {
@@ -202,7 +214,7 @@ class JwtAuthenticationFilterTests {
               TenantContext.setTenantId(tenant);
               return null;
             })
-        .when(tennantUtils)
+        .when(tenantUtils)
         .setTenant(anyString());
   }
 }

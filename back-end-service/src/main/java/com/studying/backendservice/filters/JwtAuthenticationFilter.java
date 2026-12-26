@@ -2,7 +2,7 @@ package com.studying.backendservice.filters;
 
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.services.implementation.JwtService;
-import com.studying.backendservice.utils.TennantUtils;
+import com.studying.backendservice.utils.TenantUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -28,7 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private final JwtService jwtService;
   private final UserDetailsService userDetailsService;
-  private final TennantUtils tennantUtils;
+  private final TenantUtils tenantUtils;
 
   private enum TenantResolution {
     RESOLVED,
@@ -38,10 +38,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   @Autowired
   public JwtAuthenticationFilter(
-      JwtService jwtService, UserDetailsService userDetailsService, TennantUtils tennantUtils) {
+      JwtService jwtService, UserDetailsService userDetailsService, TenantUtils tenantUtils) {
     this.jwtService = jwtService;
     this.userDetailsService = userDetailsService;
-    this.tennantUtils = tennantUtils;
+    this.tenantUtils = tenantUtils;
   }
 
   @Override
@@ -91,7 +91,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private boolean resolveTenant(String tenant, HttpServletResponse response) throws IOException {
     try {
-      tennantUtils.setTenant(tenant);
+      tenantUtils.setTenant(tenant);
       return true;
     } catch (RuntimeException e) {
       log.error("Cannot resolve tenant", e);
@@ -114,10 +114,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private TenantResolution resolveTokenTenant(
       String jwt, HttpServletRequest request, HttpServletResponse response) throws IOException {
-    String tenant = jwtService.extractAllClaims(jwt).get("tennantId", String.class);
+    String tenant = jwtService.extractAllClaims(jwt).get("tenantId", String.class);
     if (tenant == null) {
+      // Every issued token names its tenant, so one that does not is not accepted.
       TenantContext.setTenantId("public");
-      return TenantResolution.RESOLVED;
+      return TenantResolution.MISMATCH;
     }
     if (!resolveTenant(tenant, response)) {
       return TenantResolution.UNAVAILABLE;

@@ -16,7 +16,7 @@ import com.studying.backendservice.entities.userentity.User;
 import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.services.implementation.JwtService;
 import com.studying.backendservice.utils.Role;
-import com.studying.backendservice.utils.TennantUtils;
+import com.studying.backendservice.utils.TenantUtils;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +38,7 @@ public class AuthControllerTests {
   @Mock AuthenticationManager authenticationManager;
   @Mock JwtService jwtService;
   @Mock UserService userService;
-  @Mock TennantUtils tennantUtils;
+  @Mock TenantUtils tenantUtils;
   @Mock PasswordEncoder passwordEncoder;
   MockMvc mockMvc;
 
@@ -46,7 +46,7 @@ public class AuthControllerTests {
   void setup() {
     AuthController controller =
         new AuthController(
-            authenticationManager, jwtService, userService, tennantUtils, passwordEncoder);
+            authenticationManager, jwtService, userService, tenantUtils, passwordEncoder);
     mockMvc =
         MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(new CommonExceptionHandler())
@@ -100,7 +100,7 @@ public class AuthControllerTests {
     mockMvc =
         MockMvcBuilders.standaloneSetup(
                 new AuthController(
-                    authenticationManager, jwtService, userService, tennantUtils, passwordEncoder))
+                    authenticationManager, jwtService, userService, tenantUtils, passwordEncoder))
             .setControllerAdvice(new CommonExceptionHandler())
             .build();
     when(userService.findByUsername("test@test")).thenReturn(Optional.empty());

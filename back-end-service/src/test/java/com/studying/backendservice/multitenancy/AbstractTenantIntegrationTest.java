@@ -9,7 +9,7 @@ import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import com.studying.backendservice.services.ProjectService;
 import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.TaskService;
-import com.studying.backendservice.services.implementation.TennantServiceImpl;
+import com.studying.backendservice.services.implementation.TenantServiceImpl;
 import com.studying.backendservice.utils.Role;
 import com.studying.backendservice.utils.Status;
 import java.util.function.Supplier;
@@ -30,7 +30,7 @@ abstract class AbstractTenantIntegrationTest {
   static final String TENANT_B = "tenant_b";
 
   @Autowired JdbcTemplate jdbcTemplate;
-  @Autowired TennantServiceImpl tennantService;
+  @Autowired TenantServiceImpl tenantService;
   @Autowired ProjectService projectService;
   @Autowired TaskService taskService;
   @Autowired UserRepository userRepository;
@@ -56,15 +56,15 @@ abstract class AbstractTenantIntegrationTest {
   void prepareTenants() {
     jdbcTemplate.execute("DELETE FROM public.password_reset_tokens");
     jdbcTemplate.execute("DELETE FROM public.invitation_token");
-    jdbcTemplate.execute("DELETE FROM public.tennants WHERE name <> 'public'");
+    jdbcTemplate.execute("DELETE FROM public.tenants WHERE name <> 'public'");
     jdbcTemplate.execute("DELETE FROM public.users");
     jdbcTemplate.execute("ALTER SEQUENCE public.users_id_seq RESTART WITH 1");
     for (String tenant : new String[] {TENANT_A, TENANT_B}) {
-      tennantService.createSchema(tenant);
+      tenantService.createSchema(tenant);
       // RESTART IDENTITY makes ids collide between tenants, as they do in production.
       jdbcTemplate.execute(
           "TRUNCATE " + tenant + ".users, " + tenant + ".projects" + " RESTART IDENTITY CASCADE");
-      jdbcTemplate.update("INSERT INTO public.tennants (name, status) VALUES (?, TRUE)", tenant);
+      jdbcTemplate.update("INSERT INTO public.tenants (name, status) VALUES (?, TRUE)", tenant);
     }
     schemaService.invalidate();
   }

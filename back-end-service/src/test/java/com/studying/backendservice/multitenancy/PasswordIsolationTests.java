@@ -72,10 +72,10 @@ class PasswordIsolationTests extends AbstractTenantIntegrationTest {
 
     mockMvc
         .perform(
-            get("/api/tennants")
+            get("/api/tenants")
                 .cookie(
                     new Cookie(
-                        "jwt", jwtService.generateToken(Map.of("tennantId", TENANT_A), alice))))
+                        "jwt", jwtService.generateToken(Map.of("tenantId", TENANT_A), alice))))
         .andExpect(status().isOk());
 
     ArgumentCaptor<User> principal = ArgumentCaptor.forClass(User.class);
@@ -93,7 +93,7 @@ class PasswordIsolationTests extends AbstractTenantIntegrationTest {
             put("/api/users/{id}", admin.getId())
                 .cookie(
                     new Cookie(
-                        "jwt", jwtService.generateToken(Map.of("tennantId", TENANT_A), admin)))
+                        "jwt", jwtService.generateToken(Map.of("tenantId", TENANT_A), admin)))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
