@@ -1,10 +1,12 @@
 package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.configurations.TenantContext;
+import com.studying.backendservice.dto.InviteRegisterRequest;
 import com.studying.backendservice.entities.tenantentities.InvitationToken;
 import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.tenantrepos.InvitationTokenRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
+import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.LinkCreator;
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDateTime;
@@ -23,17 +25,20 @@ public class InvitationService {
   private final JavaMailSender mailSender;
   private final UserRepository userRepository;
   private final LinkCreator linkCreator;
+  private final UserService userService;
 
   @Autowired
   public InvitationService(
       InvitationTokenRepository tokenRepo,
       JavaMailSender mailSender,
       UserRepository userRepository,
-      LinkCreator linkCreator) {
+      LinkCreator linkCreator,
+      UserService userService) {
     this.tokenRepo = tokenRepo;
     this.mailSender = mailSender;
     this.userRepository = userRepository;
     this.linkCreator = linkCreator;
+    this.userService = userService;
   }
 
   public void sendInvitation(String email) {
@@ -119,6 +124,17 @@ public class InvitationService {
     invitation.setUsed(true);
     tokenRepo.save(invitation);
     TenantContext.setTenantId(currentTenant);
+  }
+
+  public boolean registerUserByInvitation(InviteRegisterRequest payload, String token) {
+    if (!validateToken(token)) {
+      return false;
+    }
+    String email = getEmailByToken(token);
+    String tenant = getTenantByToken(token);
+    userService.joinByInvitation(email, payload.getPassword(), tenant);
+    markUsed(token);
+    return true;
   }
 
   private void sendHtmlEmail(String to, String subject, String htmlContent) {

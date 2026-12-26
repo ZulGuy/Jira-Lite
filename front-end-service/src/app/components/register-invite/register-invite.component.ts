@@ -19,7 +19,7 @@ export class RegisterInviteComponent implements OnInit {
   valid = false;
   checked = false;
   verificationFailed = false;
-  user = { name: '', password: '' };
+  user = { password: '' };
   private api = `${environment.apiUrl}/api`;
 
   constructor(private route: ActivatedRoute, private http: HttpClient) {}

@@ -1,8 +1,10 @@
 package com.studying.backendservice.services.implementation;
 
+import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.UserDTO;
 import com.studying.backendservice.entities.userentity.PasswordHash;
 import com.studying.backendservice.entities.userentity.User;
+import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.publicrepos.PublicUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import com.studying.backendservice.services.UserService;
@@ -155,5 +157,27 @@ public class UserServiceImpl implements UserService {
         .findByUsername(username)
         .map(this::toDto)
         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+  }
+
+  @Override
+  public void joinByInvitation(String email, String password, String tenant) {
+    TenantContext.setTenantId("public");
+    User existing = userRepository.findByEmail(email).orElse(null);
+    if (existing != null && !existing.getTenant().equals("public")) {
+      throw new ConflictException("A user with this email is already registered");
+    } else if (existing != null && !existing.matchesPassword(password)) {
+      throw new ConflictException("Wrong password for the existing account");
+    } else if (existing != null) {
+      existing.setTenant(tenant);
+      TenantContext.setTenantId(tenant);
+      copyToCurrentSchema(existing, Role.ROLE_USER);
+      TenantContext.setTenantId("public");
+      userRepository.save(existing);
+    } else {
+      TenantContext.setTenantId(tenant);
+      register(email, email, password, tenant);
+      TenantContext.setTenantId("public");
+      register(email, email, password, tenant);
+    }
   }
 }

@@ -1,8 +1,7 @@
 package com.studying.backendservice.controllers;
 
-import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.InviteRegisterRequest;
-import com.studying.backendservice.services.UserService;
+import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.services.implementation.InvitationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,12 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/invitations")
 public class InvitationController {
   private final InvitationService invitationService;
-  private final UserService userService;
 
   @Autowired
-  public InvitationController(InvitationService invitationService, UserService userService) {
+  public InvitationController(InvitationService invitationService) {
     this.invitationService = invitationService;
-    this.userService = userService;
   }
 
   @PostMapping("/send")
@@ -41,18 +38,15 @@ public class InvitationController {
   @PostMapping("/register")
   public ResponseEntity<?> register(
       @RequestParam String token, @RequestBody InviteRegisterRequest payload) {
-    if (!invitationService.validateToken(token)) {
+    boolean result;
+    try {
+      result = invitationService.registerUserByInvitation(payload, token);
+    } catch (ConflictException e) {
+      return ResponseEntity.badRequest().body(e.getMessage());
+    }
+    if (!result) {
       return ResponseEntity.badRequest().body("Invalid or already used token");
     }
-
-    String email = invitationService.getEmailByToken(token);
-    String tenant = invitationService.getTenantByToken(token);
-    TenantContext.setTenantId(tenant);
-    userService.register(email, payload.getName(), payload.getPassword(), tenant);
-    TenantContext.setTenantId("public");
-    userService.register(email, payload.getName(), payload.getPassword(), tenant);
-    invitationService.markUsed(token);
-
     return ResponseEntity.ok("User created");
   }
 }

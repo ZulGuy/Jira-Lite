@@ -166,8 +166,7 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
 
   @Test
   void acceptedInvitationStoresAUsablePassword() throws Exception {
-    // Covers password storage only: login works here because the name sent equals the invited
-    // email. Anonymous access is covered by InvitationAccessTests.
+    // Covers password storage only. Anonymous access is covered by InvitationAccessTests.
     User admin = createUser(TENANT_A, "admin@a.io");
     jdbcTemplate.update(
         "INSERT INTO public.invitation_token (email, token, tenant, expires_at)"
@@ -180,9 +179,8 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
                 .param("token", "invite-token")
                 .cookie(jwtCookie(admin, TENANT_A))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                {"name":"invited@a.io","password":"secret-password"}"""))
+                .content("""
+                {"password":"secret-password"}"""))
         .andExpect(status().isOk());
 
     login("invited@a.io", "secret-password");

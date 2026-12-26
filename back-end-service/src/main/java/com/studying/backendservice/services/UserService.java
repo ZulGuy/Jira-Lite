@@ -31,4 +31,6 @@ public interface UserService {
   void copyToCurrentSchema(User source, Role role);
 
   UserDTO toggleActive(int id);
+
+  void joinByInvitation(String email, String password, String tenant);
 }
