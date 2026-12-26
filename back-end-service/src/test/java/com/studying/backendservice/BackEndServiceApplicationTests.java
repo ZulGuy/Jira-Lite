@@ -30,6 +30,7 @@ class BackEndServiceApplicationTests {
     registry.add("spring.datasource.tenant.password", postgres::getPassword);
 
     registry.add("jwt.secret", () -> "test-jwt-secret-for-integration-tests");
+    registry.add("frontend.url", () -> "https://jira.example.com");
   }
 
   @Test

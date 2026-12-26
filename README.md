@@ -98,6 +98,13 @@ Requirements: Docker with Compose.
 Mail credentials are optional for a first look: without them the app works, only invitation and
 password reset emails are not delivered.
 
+`FRONTEND_URL` is the address under which users open the app. Links in invitation, password reset
+and task notification emails start with it. Keep `http://localhost` for the Compose setup, use
+`http://localhost:4200` with the Angular dev server, and set the public address on a server, without
+a trailing slash: `http://<public IP>` or `https://jira.example.com`. Use a static IP or a domain
+name, because links that were already sent stop working when the address changes. The backend does
+not start without this variable, so add it to an `environment.env` created earlier.
+
 `environment.env` is git-ignored. Never commit real credentials.
 
 `db/init.db.sh` creates the `public_user` role only when PostgreSQL starts on an empty volume. To

@@ -5,6 +5,7 @@ import com.studying.backendservice.entities.tenantentities.InvitationToken;
 import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.repositories.tenantrepos.InvitationTokenRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
+import com.studying.backendservice.utils.LinkCreator;
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -21,15 +22,18 @@ public class InvitationService {
   private final InvitationTokenRepository tokenRepo;
   private final JavaMailSender mailSender;
   private final UserRepository userRepository;
+  private final LinkCreator linkCreator;
 
   @Autowired
   public InvitationService(
       InvitationTokenRepository tokenRepo,
       JavaMailSender mailSender,
-      UserRepository userRepository) {
+      UserRepository userRepository,
+      LinkCreator linkCreator) {
     this.tokenRepo = tokenRepo;
     this.mailSender = mailSender;
     this.userRepository = userRepository;
+    this.linkCreator = linkCreator;
   }
 
   public void sendInvitation(String email) {
@@ -54,7 +58,7 @@ public class InvitationService {
 
     tokenRepo.save(invitation);
 
-    String link = "http://localhost:80/register-invite?token=" + token;
+    String link = linkCreator.createInvitationLink(token);
 
     String html =
         "<h3>You have been invited</h3>"

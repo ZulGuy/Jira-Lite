@@ -3,6 +3,7 @@ package com.studying.backendservice.controllers;
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.services.implementation.EmailService;
 import com.studying.backendservice.services.implementation.PasswordResetService;
+import com.studying.backendservice.utils.LinkCreator;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -21,11 +22,14 @@ public class PasswordResetController {
 
   private final PasswordResetService resetService;
   private final EmailService emailService;
+  private final LinkCreator linkCreator;
 
   @Autowired
-  public PasswordResetController(PasswordResetService resetService, EmailService emailService) {
+  public PasswordResetController(
+      PasswordResetService resetService, EmailService emailService, LinkCreator linkCreator) {
     this.resetService = resetService;
     this.emailService = emailService;
+    this.linkCreator = linkCreator;
   }
 
   @PostMapping("/forgot-password")
@@ -35,7 +39,7 @@ public class PasswordResetController {
     String email = payload.get("email");
     try {
       String token = resetService.createResetToken(email);
-      String resetLink = "http://localhost:80/reset-password?token=" + token;
+      String resetLink = linkCreator.createResetPasswordLink(token);
       emailService.sendHtmlEmail(email, "Reset Password", "Click here: " + resetLink);
     } catch (UsernameNotFoundException e) {
       // Same answer as for a known email, so the response does not reveal which accounts exist.

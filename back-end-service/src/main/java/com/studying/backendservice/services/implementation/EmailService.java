@@ -2,6 +2,7 @@ package com.studying.backendservice.services.implementation;
 
 import com.studying.backendservice.dto.CommentDTO;
 import com.studying.backendservice.dto.TaskDTO;
+import com.studying.backendservice.utils.LinkCreator;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
@@ -16,16 +17,18 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
   private final JavaMailSender mailSender;
+  private final LinkCreator linkCreator;
 
   @Autowired
-  public EmailService(JavaMailSender mailSender) {
+  public EmailService(JavaMailSender mailSender, LinkCreator linkCreator) {
     this.mailSender = mailSender;
+    this.linkCreator = linkCreator;
   }
 
   @Async
   public void sendTaskCreatedNotification(TaskDTO task, String to) {
     String subject = "Your task has been created";
-    String link = "http://localhost:4200/task/" + task.getId();
+    String link = linkCreator.createTaskNotificationLink(task.getId());
     String html =
         "<h3>Your task has been created</h3>"
             + "<p>Summary: <b>"
@@ -44,7 +47,7 @@ public class EmailService {
   @Async
   public void sendNewCommentNotification(TaskDTO task, CommentDTO comment, String to) {
     String subject = "New comment on your task";
-    String link = "http://localhost:4200/task/" + task.getId();
+    String link = linkCreator.createTaskNotificationLink(task.getId());
     String html =
         "<h3>New comment on your task</h3>"
             + "<p><b>"

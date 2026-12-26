@@ -49,7 +49,7 @@ abstract class AbstractTenantIntegrationTest {
     registry.add("jwt.secret", () -> "test-jwt-secret-for-integration-tests");
     registry.add("spring.mail.username", () -> "test@example.com");
     registry.add("spring.mail.password", () -> "unused");
-    registry.add("frontend.registration-link", () -> "http://localhost/register");
+    registry.add("frontend.url", () -> "https://jira.example.com");
   }
 
   @BeforeEach
