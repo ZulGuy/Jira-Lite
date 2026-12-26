@@ -52,6 +52,15 @@ describe('RegisterInviteComponent', () => {
     expect(fixture.nativeElement.querySelector('.alert-danger')).not.toBeNull();
   });
 
+  it('reads the plain text answer of a successful registration', () => {
+    validateRequest().flush(true);
+
+    component.submit();
+
+    const request = httpMock.expectOne(r => r.url.includes('/invitations/register'));
+    expect(request.request.responseType).toBe('text');
+  });
+
   [0, 500].forEach(status => {
     it(`does not call the link invalid when the check fails with ${status}`, () => {
       validateRequest().flush(null, { status, statusText: 'err' });

@@ -47,7 +47,7 @@ export class RegisterInviteComponent implements OnInit {
   }
 
   submit() {
-    this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user)
+    this.http.post(`${this.api}/invitations/register?token=` + this.token, this.user, {responseType: 'text'})
     .subscribe({
       next: () => Swal.fire({text: 'Success!', icon: 'success'}),
       error: err => {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
 import { UsersComponent } from './users.component';
@@ -25,5 +25,13 @@ describe('UsersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('reads the plain text answer when an invitation is sent again', () => {
+    component.resendInvitation('a@a.io');
+
+    const request = TestBed.inject(HttpTestingController)
+      .expectOne(r => r.url.includes('/invitations/send'));
+    expect(request.request.responseType).toBe('text');
   });
 });
