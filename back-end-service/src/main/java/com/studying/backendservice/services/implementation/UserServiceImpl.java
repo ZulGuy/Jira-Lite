@@ -171,13 +171,27 @@ public class UserServiceImpl implements UserService {
       existing.setTenant(tenant);
       TenantContext.setTenantId(tenant);
       copyToCurrentSchema(existing, Role.ROLE_USER);
-      TenantContext.setTenantId("public");
-      userRepository.save(existing);
+      try {
+        TenantContext.setTenantId("public");
+        userRepository.save(existing);
+      } catch (RuntimeException e) {
+        TenantContext.setTenantId(tenant);
+        userRepository.findByEmail(email).ifPresent(userRepository::delete);
+        TenantContext.setTenantId("public");
+        throw e;
+      }
     } else {
       TenantContext.setTenantId(tenant);
       register(email, email, password, tenant);
-      TenantContext.setTenantId("public");
-      register(email, email, password, tenant);
+      try {
+        TenantContext.setTenantId("public");
+        register(email, email, password, tenant);
+      } catch (RuntimeException e) {
+        TenantContext.setTenantId(tenant);
+        userRepository.findByEmail(email).ifPresent(userRepository::delete);
+        TenantContext.setTenantId("public");
+        throw e;
+      }
     }
   }
 }
