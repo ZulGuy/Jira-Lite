@@ -166,8 +166,8 @@ class UserAccountSecurityTests extends AbstractTenantIntegrationTest {
 
   @Test
   void acceptedInvitationStoresAUsablePassword() throws Exception {
-    // Covers password storage only: the endpoint is still closed to anonymous invitees, and login
-    // works here because the name sent equals the invited email.
+    // Covers password storage only: login works here because the name sent equals the invited
+    // email. Anonymous access is covered by InvitationAccessTests.
     User admin = createUser(TENANT_A, "admin@a.io");
     jdbcTemplate.update(
         "INSERT INTO public.invitation_token (email, token, tenant, expires_at)"

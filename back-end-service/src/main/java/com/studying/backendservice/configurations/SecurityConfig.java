@@ -52,7 +52,9 @@ public class SecurityConfig {
                         "/api/auth/reset-password",
                         "/api/auth/forgot-password",
                         "/actuator/health",
-                        "/actuator/prometheus")
+                        "/actuator/prometheus",
+                        "/api/invitations/register",
+                        "/api/invitations/validate")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
