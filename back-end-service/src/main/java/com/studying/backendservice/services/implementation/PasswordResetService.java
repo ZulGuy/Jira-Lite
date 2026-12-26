@@ -1,5 +1,6 @@
 package com.studying.backendservice.services.implementation;
 
+import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.entities.tenantentities.PasswordResetToken;
 import com.studying.backendservice.entities.userentity.PasswordHash;
 import com.studying.backendservice.entities.userentity.User;
@@ -58,7 +59,6 @@ public class PasswordResetService {
         .isPresent();
   }
 
-  @Transactional
   public void resetPassword(String token, String newPassword) {
     PasswordResetToken resetToken =
         tokenRepo
@@ -70,9 +70,20 @@ public class PasswordResetService {
     }
 
     User user = resetToken.getUser();
-    user.setPassword(PasswordHash.encode(newPassword, new BCryptPasswordEncoder()));
+    PasswordHash hash = PasswordHash.encode(newPassword, new BCryptPasswordEncoder());
+    user.setPassword(hash);
     userRepo.save(user);
-
+    if (!"public".equals(user.getTenant())) {
+      TenantContext.setTenantId(user.getTenant());
+      userRepo
+          .findByEmail(user.getEmail())
+          .ifPresent(
+              member -> {
+                member.setPassword(hash);
+                userRepo.save(member);
+              });
+      TenantContext.setTenantId("public");
+    }
     tokenRepo.delete(resetToken);
   }
 }
