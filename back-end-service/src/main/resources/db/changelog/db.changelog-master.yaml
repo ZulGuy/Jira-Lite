@@ -88,3 +88,30 @@ databaseChangeLog:
               ALTER TABLE public.invitation_token RENAME COLUMN tennant TO tenant;
               ALTER TABLE public.invitation_token
                 RENAME CONSTRAINT invitation_token_tennant_fkey TO invitation_token_tenant_fkey;
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # 004 — project roles in every tenant schema: enum ordinals become names
+  # ═══════════════════════════════════════════════════════════════════════════════
+  - changeSet:
+      id: 004-store-project-roles-as-names
+      author: volodymyr
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              DO $$
+              DECLARE
+                tenant_schema TEXT;
+              BEGIN
+                FOR tenant_schema IN SELECT name FROM public.tenants LOOP
+                  IF to_regclass(format('%I.project_user_roles', tenant_schema)) IS NOT NULL THEN
+                    EXECUTE format(
+                      'UPDATE %I.project_user_roles SET role = CASE role '
+                        || 'WHEN ''0'' THEN ''VIEWER'' '
+                        || 'WHEN ''1'' THEN ''EDITOR'' '
+                        || 'WHEN ''2'' THEN ''ADMIN'' '
+                        || 'END WHERE role IN (''0'', ''1'', ''2'')',
+                      tenant_schema);
+                  END IF;
+                END LOOP;
+              END $$;
