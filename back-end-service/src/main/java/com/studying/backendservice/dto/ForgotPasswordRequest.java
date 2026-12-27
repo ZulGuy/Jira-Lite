@@ -1,14 +1,6 @@
 package com.studying.backendservice.dto;
 
-public class ForgotPasswordRequest {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
-  private String email;
-
-  public String getEmail() {
-    return email;
-  }
-
-  public void setEmail(String email) {
-    this.email = email;
-  }
-}
+public record ForgotPasswordRequest(@NotBlank @Email String email) {}

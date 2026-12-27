@@ -1,7 +1,7 @@
 package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.configurations.TenantContext;
-import com.studying.backendservice.dto.ResetLinkDTO;
+import com.studying.backendservice.dto.ForgotPasswordRequest;
 import com.studying.backendservice.dto.ResetPasswordRequest;
 import com.studying.backendservice.services.implementation.EmailService;
 import com.studying.backendservice.services.implementation.PasswordResetService;
@@ -35,7 +35,7 @@ public class PasswordResetController {
   }
 
   @PostMapping("/forgot-password")
-  public ResponseEntity<?> sendResetLink(@RequestBody @Valid ResetLinkDTO payload) {
+  public ResponseEntity<?> sendResetLink(@RequestBody @Valid ForgotPasswordRequest payload) {
     // This endpoint is public, so the tenant must not come from the X-Tenant-Id header.
     TenantContext.setTenantId("public");
     String email = payload.email();
