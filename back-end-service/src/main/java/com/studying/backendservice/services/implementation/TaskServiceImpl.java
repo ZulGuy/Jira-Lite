@@ -102,7 +102,6 @@ public class TaskServiceImpl implements TaskService {
     existing.setSummary(task.getSummary());
     existing.setDescription(task.getDescription());
     User assignee = null;
-    User initiator = null;
 
     if (task.getStatus() != null) {
       existing.setStatus(task.getStatus());
@@ -117,12 +116,12 @@ public class TaskServiceImpl implements TaskService {
     existing.setAssignee(assignee);
 
     if (task.getInitiatorId() != null) {
-      initiator =
+      User initiator =
           userRepository
               .findById(task.getInitiatorId())
               .orElseThrow(() -> new EntityNotFoundException("Initiator not found"));
+      existing.setInitiator(initiator);
     }
-    existing.setInitiator(initiator);
 
     log.info("Updating task {} with status: {}", task.getId(), task.getStatus());
 
