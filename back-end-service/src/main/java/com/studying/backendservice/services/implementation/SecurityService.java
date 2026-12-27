@@ -145,4 +145,24 @@ public class SecurityService {
                     || pu.getRoles().contains(ProjectRole.EDITOR))
         .orElse(false);
   }
+
+  @Transactional
+  public boolean canCreateTasks(int projectId) {
+    UserDTO user = userService.getCurrentUser();
+    if (user == null) {
+      return false;
+    }
+
+    if (user.getRole().name().equals("ROLE_ADMIN")) {
+      return true;
+    }
+
+    return projectUserRepository
+        .findByProjectIdAndUserId(projectId, user.getId())
+        .map(
+            pu ->
+                pu.getRoles().contains(ProjectRole.ADMIN)
+                    || pu.getRoles().contains(ProjectRole.EDITOR))
+        .orElse(false);
+  }
 }

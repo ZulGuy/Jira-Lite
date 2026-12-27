@@ -36,6 +36,7 @@ public class TaskController {
     this.userService = userService;
   }
 
+  @PreAuthorize("@securityService.canCreateTasks(#dto.getProjectId())")
   @PostMapping
   public ResponseEntity<TaskDTO> createTask(@RequestBody TaskDTO dto) {
     int initiatorId =

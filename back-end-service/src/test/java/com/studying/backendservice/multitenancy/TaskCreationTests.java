@@ -62,6 +62,47 @@ class TaskCreationTests extends AbstractTenantIntegrationTest {
     assertThat(storedInitiatorId()).isEqualTo(colleague.getId());
   }
 
+  @Test
+  void projectAdminMayCreateTasks() throws Exception {
+    User projectAdmin = createMember("lead@a.io");
+    addToProject(TENANT_A, projectId, projectAdmin, ProjectRole.ADMIN);
+
+    createTaskAs(projectAdmin, null).andExpect(status().isOk());
+  }
+
+  @Test
+  void tenantAdminMayCreateTasksWithoutBeingAProjectMember() throws Exception {
+    User admin = createUser(TENANT_A, "admin@a.io");
+
+    createTaskAs(admin, null).andExpect(status().isOk());
+  }
+
+  @Test
+  void viewerMayNotCreateTasks() throws Exception {
+    User viewer = createMember("viewer@a.io");
+    addToProject(TENANT_A, projectId, viewer, ProjectRole.VIEWER);
+
+    createTaskAs(viewer, null).andExpect(status().isForbidden());
+
+    assertThat(taskCount()).isZero();
+  }
+
+  @Test
+  void userOutsideTheProjectMayNotCreateTasks() throws Exception {
+    createTaskAs(colleague, null).andExpect(status().isForbidden());
+
+    assertThat(taskCount()).isZero();
+  }
+
+  @Test
+  void editorOfOneProjectMayNotCreateTasksInAnother() throws Exception {
+    projectId = createProject(TENANT_A, "beta");
+
+    createTaskAs(editor, null).andExpect(status().isForbidden());
+
+    assertThat(taskCount()).isZero();
+  }
+
   private ResultActions createTaskAs(User caller, Integer initiatorId) throws Exception {
     String initiator = initiatorId == null ? "" : ",\"initiatorId\":" + initiatorId;
     String token = jwtService.generateToken(Map.of("tenantId", TENANT_A), caller);
@@ -77,5 +118,9 @@ class TaskCreationTests extends AbstractTenantIntegrationTest {
 
   private int storedInitiatorId() {
     return jdbcTemplate.queryForObject("SELECT initiator_id FROM tenant_a.tasks", Integer.class);
+  }
+
+  private int taskCount() {
+    return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM tenant_a.tasks", Integer.class);
   }
 }
