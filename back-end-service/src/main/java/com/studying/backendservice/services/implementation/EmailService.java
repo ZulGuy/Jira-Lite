@@ -11,6 +11,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 @Slf4j
 @Service
@@ -32,10 +33,10 @@ public class EmailService {
     String html =
         "<h3>Your task has been created</h3>"
             + "<p>Summary: <b>"
-            + task.getSummary()
+            + HtmlUtils.htmlEscape(task.getSummary())
             + "</b></p>"
             + "<p>Description: "
-            + task.getDescription()
+            + HtmlUtils.htmlEscape(task.getDescription())
             + "</p>"
             + "<p><a href=\""
             + link
@@ -51,10 +52,10 @@ public class EmailService {
     String html =
         "<h3>New comment on your task</h3>"
             + "<p><b>"
-            + comment.getAuthorName()
+            + HtmlUtils.htmlEscape(comment.getAuthorName())
             + "</b> wrote:</p>"
             + "<blockquote>"
-            + comment.getDescription()
+            + HtmlUtils.htmlEscape(comment.getDescription())
             + "</blockquote>"
             + "<p><a href=\""
             + link

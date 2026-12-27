@@ -55,6 +55,7 @@ public class CommentServiceImpl implements CommentService {
             .findById(taskId)
             .orElseThrow(() -> new EntityNotFoundException("Task not found"));
     Comment newComment = new Comment(comment.getDescription(), author, task);
+    comment.setAuthorName(author.getEmail());
     User initiator = task.getInitiator();
     if (initiator != null) {
       // The address is read here: the mail is sent on another thread, where no tenant is set.
