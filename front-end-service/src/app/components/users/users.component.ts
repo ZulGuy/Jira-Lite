@@ -108,7 +108,7 @@ export class UsersComponent implements OnInit {
   }
 
   resendInvitation(email: string) {
-    this.http.post(`/api/invitations/send?email=${email}`, null, {responseType: 'text'})
+    this.http.post(`/api/invitations/send?email=${encodeURIComponent(email)}`, null, {responseType: 'text'})
     .subscribe({
       next: () => alert('Invitation sent'),
       error: err => this.notifications.callerError(err)

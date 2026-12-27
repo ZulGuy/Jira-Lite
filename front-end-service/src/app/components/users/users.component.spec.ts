@@ -34,4 +34,12 @@ describe('UsersComponent', () => {
       .expectOne(r => r.url.includes('/invitations/send'));
     expect(request.request.responseType).toBe('text');
   });
+
+  it('keeps a plus sign in the address when an invitation is sent again', () => {
+    component.resendInvitation('a+b@a.io');
+
+    const request = TestBed.inject(HttpTestingController)
+      .expectOne(r => r.url.includes('/invitations/send'));
+    expect(request.request.urlWithParams).toContain('email=a%2Bb%40a.io');
+  });
 });
