@@ -20,7 +20,7 @@
       </div>
       <div class="field">
         <label for="password" class="form-label">Password</label>
-        <input type="password" id="password" class="form-control" [(ngModel)]="form.password" name="password" required placeholder="Create a password" />
+        <input type="password" id="password" class="form-control" [(ngModel)]="form.password" name="password" required minlength="8" placeholder="Min. 8 characters" />
       </div>
       <button type="submit" class="btn btn-primary btn-full">Create Account</button>
     </form>

@@ -55,4 +55,11 @@ describe('LoginComponent', () => {
       expect(notifications.error).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('tells the user which rule the input broke on 400', () => {
+    const message = 'password: Password must be at least 8 characters long';
+    auth.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: { message } })));
+    component.login();
+    expect(swal).toHaveBeenCalledOnceWith(jasmine.objectContaining({ text: message }));
+  });
 });

@@ -1,7 +1,7 @@
 // login.component.ts
 import { Component, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { errorMessage } from '../../services/http-error';
+import { errorMessage, userMessage } from '../../services/http-error';
 import { NotificationService } from '../../services/notification.service';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
@@ -38,7 +38,9 @@ export class LoginComponent {
       error: (err: HttpErrorResponse) => {
         if ([400, 401, 403].includes(err.status)) {
           this.loginFailed = true;
-          Swal.fire({text: 'Sign-in failed. Check your email and password.', icon: 'error'});
+          const fallback = 'Sign-in failed. Check your email and password.';
+          // A 400 names the rule the input broke, for example a password that is now too short.
+          Swal.fire({text: err.status === 400 ? userMessage(err, fallback) : fallback, icon: 'error'});
         } else {
           this.notifications.error(errorMessage(err));
         }

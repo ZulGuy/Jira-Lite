@@ -37,9 +37,19 @@ export function userMessage(err: HttpErrorResponse, fallback: string): string {
 }
 
 function backendMessage(err: HttpErrorResponse): string | null {
-  const body = err.error;
+  const body = typeof err.error === 'string' ? parseBody(err.error) : err.error;
   if (typeof body === 'string' && body.length > 0) {
     return body;
   }
   return typeof body?.message === 'string' ? body.message : null;
+}
+
+// Requests with responseType 'text' get a JSON error body as a string.
+function parseBody(text: string): any {
+  try {
+    const parsed = JSON.parse(text);
+    return typeof parsed === 'object' ? parsed : text;
+  } catch {
+    return text;
+  }
 }
