@@ -68,7 +68,7 @@ public class AuthControllerTests {
     when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authResult);
     when(jwtService.generateToken(any(), eq(user))).thenReturn("token_hash");
     var requestBody = """
-        {"email":"test@test","password":"test123"}""";
+        {"email":"test@test","password":"test1234"}""";
     // when
     mockMvc
         .perform(
@@ -84,7 +84,7 @@ public class AuthControllerTests {
     // given
     when(userService.findByUsername("test@test")).thenReturn(Optional.empty());
     var requestBody = """
-        {"email":"test@test","password":"test123"}""";
+        {"email":"test@test","password":"test1234"}""";
     // when
     mockMvc
         .perform(
@@ -108,9 +108,9 @@ public class AuthControllerTests {
     mockMvc.perform(
         post("/api/auth/login")
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"email\":\"test@test\",\"password\":\"test123\"}"));
+            .content("{\"email\":\"test@test\",\"password\":\"test1234\"}"));
     // then: the cost of a password check is paid, so timing does not reveal the missing account
-    verify(passwordEncoder).matches("test123", "dummy-hash");
+    verify(passwordEncoder).matches("test1234", "dummy-hash");
   }
 
   @Test
@@ -134,7 +134,7 @@ public class AuthControllerTests {
     // given
     when(userService.findByUsername("test@test")).thenReturn(Optional.empty());
     var requestBody = """
-        {"email":"test@test","password":"test123"}""";
+        {"email":"test@test","password":"test1234"}""";
     // when
     mockMvc
         .perform(
@@ -142,7 +142,7 @@ public class AuthControllerTests {
         // then
         .andExpect(status().isOk())
         .andExpect(content().string("User registered successfully"));
-    verify(userService).register("test@test", "test@test", "test123", "public");
+    verify(userService).register("test@test", "test@test", "test1234", "public");
   }
 
   @Test
@@ -151,7 +151,7 @@ public class AuthControllerTests {
     var userDto = new UserDTO(1, "test@test", "test@test", true, Role.ROLE_USER, "test_tenant");
     when(userService.findByUsername("test@test")).thenReturn(Optional.of(userDto));
     var requestBody = """
-        {"email":"test@test","password":"test123"}""";
+        {"email":"test@test","password":"test1234"}""";
     // when
     mockMvc
         .perform(

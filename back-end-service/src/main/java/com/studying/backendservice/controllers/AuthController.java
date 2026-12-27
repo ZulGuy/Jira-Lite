@@ -9,6 +9,7 @@ import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.services.implementation.JwtService;
 import com.studying.backendservice.utils.TenantUtils;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.HashMap;
 import java.util.Map;
@@ -63,7 +64,7 @@ public class AuthController {
       value = "/login",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
-  public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+  public ResponseEntity<AuthResponse> login(@RequestBody @Valid AuthRequest request) {
     tenantUtils.setTenant("public");
     String tenant =
         userService
@@ -117,7 +118,7 @@ public class AuthController {
   }
 
   @PostMapping("/register")
-  public ResponseEntity<String> register(@RequestBody AuthRequest request) {
+  public ResponseEntity<String> register(@RequestBody @Valid AuthRequest request) {
     tenantUtils.setTenant("public");
 
     if (userService.findByUsername(request.getEmail()).isPresent()) {

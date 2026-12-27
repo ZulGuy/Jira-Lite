@@ -3,6 +3,9 @@ package com.studying.backendservice.controllers;
 import com.studying.backendservice.dto.InviteRegisterRequest;
 import com.studying.backendservice.exceptions.ConflictException;
 import com.studying.backendservice.services.implementation.InvitationService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,7 +28,7 @@ public class InvitationController {
 
   @PostMapping("/send")
   @PreAuthorize("@securityService.haveAdminAccess(principal)")
-  public ResponseEntity<?> send(@RequestParam String email) {
+  public ResponseEntity<?> send(@RequestParam @NotBlank @Email String email) {
     invitationService.sendInvitation(email);
     return ResponseEntity.ok("Invitation sent");
   }
@@ -37,7 +40,7 @@ public class InvitationController {
 
   @PostMapping("/register")
   public ResponseEntity<?> register(
-      @RequestParam String token, @RequestBody InviteRegisterRequest payload) {
+      @RequestParam String token, @RequestBody @Valid InviteRegisterRequest payload) {
     boolean result;
     try {
       result = invitationService.registerUserByInvitation(payload, token);

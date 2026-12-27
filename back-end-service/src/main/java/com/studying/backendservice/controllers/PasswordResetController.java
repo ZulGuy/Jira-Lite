@@ -1,11 +1,13 @@
 package com.studying.backendservice.controllers;
 
 import com.studying.backendservice.configurations.TenantContext;
+import com.studying.backendservice.dto.ResetLinkDTO;
+import com.studying.backendservice.dto.ResetPasswordRequest;
 import com.studying.backendservice.services.implementation.EmailService;
 import com.studying.backendservice.services.implementation.PasswordResetService;
 import com.studying.backendservice.utils.LinkCreator;
+import jakarta.validation.Valid;
 import java.util.HashMap;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,10 +35,10 @@ public class PasswordResetController {
   }
 
   @PostMapping("/forgot-password")
-  public ResponseEntity<?> sendResetLink(@RequestBody Map<String, String> payload) {
+  public ResponseEntity<?> sendResetLink(@RequestBody @Valid ResetLinkDTO payload) {
     // This endpoint is public, so the tenant must not come from the X-Tenant-Id header.
     TenantContext.setTenantId("public");
-    String email = payload.get("email");
+    String email = payload.email();
     try {
       String token = resetService.createResetToken(email);
       String resetLink = linkCreator.createResetPasswordLink(token);
@@ -55,9 +57,9 @@ public class PasswordResetController {
   }
 
   @PostMapping("/reset-password")
-  public ResponseEntity<?> reset(@RequestBody Map<String, String> payload) {
+  public ResponseEntity<?> reset(@RequestBody @Valid ResetPasswordRequest payload) {
     TenantContext.setTenantId("public");
-    resetService.resetPassword(payload.get("token"), payload.get("newPassword"));
+    resetService.resetPassword(payload.getToken(), payload.getNewPassword());
     return ResponseEntity.ok()
         .body(
             new HashMap<>() {
