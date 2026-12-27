@@ -10,6 +10,7 @@ import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepositor
 import com.studying.backendservice.repositories.tenantrepos.TaskRepository;
 import com.studying.backendservice.services.UserService;
 import com.studying.backendservice.utils.ProjectRole;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -163,6 +164,57 @@ public class SecurityService {
             pu ->
                 pu.getRoles().contains(ProjectRole.ADMIN)
                     || pu.getRoles().contains(ProjectRole.EDITOR))
+        .orElse(false);
+  }
+
+  @Transactional
+  public boolean canAccessTask(int taskId, User principal) {
+    // 1. System administrator (User.getRole() == ADMIN)
+    if (principal.getRole().name().equals("ROLE_ADMIN")) {
+      return true;
+    }
+
+    int projectId =
+        taskRepository
+            .findById(taskId)
+            .orElseThrow(() -> new EntityNotFoundException("Task not found"))
+            .getProject()
+            .getId();
+
+    // 2. Project role ADMIN
+    return projectUserRepository
+        .findByProjectIdAndUserId(projectId, principal.getId())
+        .map(
+            pu ->
+                pu.getRoles().contains(ProjectRole.ADMIN)
+                    || pu.getRoles().contains(ProjectRole.EDITOR)
+                    || pu.getRoles().contains(ProjectRole.VIEWER))
+        .orElse(false);
+  }
+
+  @Transactional
+  public boolean canAccessComment(int commentId, User principal) {
+    // 1. System administrator (User.getRole() == ADMIN)
+    if (principal.getRole().name().equals("ROLE_ADMIN")) {
+      return true;
+    }
+
+    int projectId =
+        commentRepository
+            .findById(commentId)
+            .orElseThrow(() -> new EntityNotFoundException("Comment not found"))
+            .getTask()
+            .getProject()
+            .getId();
+
+    // 2. Project role ADMIN
+    return projectUserRepository
+        .findByProjectIdAndUserId(projectId, principal.getId())
+        .map(
+            pu ->
+                pu.getRoles().contains(ProjectRole.ADMIN)
+                    || pu.getRoles().contains(ProjectRole.EDITOR)
+                    || pu.getRoles().contains(ProjectRole.VIEWER))
         .orElse(false);
   }
 }

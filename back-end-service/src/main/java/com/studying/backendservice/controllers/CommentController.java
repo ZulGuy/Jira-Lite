@@ -33,6 +33,7 @@ public class CommentController {
     return ResponseEntity.ok(commentService.addComment(dto, taskId));
   }
 
+  @PreAuthorize("@securityService.canAccessTask(#taskId, principal)")
   @GetMapping("/tasks/{taskId}")
   public ResponseEntity<List<CommentDTO>> getComments(@PathVariable int taskId) {
     return ResponseEntity.ok(
@@ -61,6 +62,7 @@ public class CommentController {
     commentService.updateComment(id, comment);
   }
 
+  @PreAuthorize("@securityService.canAccessComment(#id, principal)")
   @GetMapping("/{id}")
   public ResponseEntity<CommentDTO> getCommentById(@PathVariable int id) {
     return ResponseEntity.ok(commentService.getCommentById(id));

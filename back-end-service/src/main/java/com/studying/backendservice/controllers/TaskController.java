@@ -51,6 +51,7 @@ public class TaskController {
     return ResponseEntity.ok(createdTask);
   }
 
+  @PreAuthorize("@securityService.canAccessTask(#id, principal)")
   @GetMapping("/{id}")
   public ResponseEntity<TaskDTO> getTask(@PathVariable int id) {
     TaskDTO task = taskService.getTaskById(id);
