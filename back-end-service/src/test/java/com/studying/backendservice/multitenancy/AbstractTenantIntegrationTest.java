@@ -3,15 +3,20 @@ package com.studying.backendservice.multitenancy;
 import com.studying.backendservice.configurations.TenantContext;
 import com.studying.backendservice.dto.ProjectDTO;
 import com.studying.backendservice.dto.TaskDTO;
+import com.studying.backendservice.entities.tenantentities.ProjectUser;
 import com.studying.backendservice.entities.userentity.PasswordHash;
 import com.studying.backendservice.entities.userentity.User;
+import com.studying.backendservice.repositories.tenantrepos.ProjectRepository;
+import com.studying.backendservice.repositories.tenantrepos.ProjectUserRepository;
 import com.studying.backendservice.repositories.tenantrepos.UserRepository;
 import com.studying.backendservice.services.ProjectService;
 import com.studying.backendservice.services.SchemaService;
 import com.studying.backendservice.services.TaskService;
 import com.studying.backendservice.services.implementation.TenantServiceImpl;
+import com.studying.backendservice.utils.ProjectRole;
 import com.studying.backendservice.utils.Role;
 import com.studying.backendservice.utils.Status;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +38,8 @@ abstract class AbstractTenantIntegrationTest {
   @Autowired TenantServiceImpl tenantService;
   @Autowired ProjectService projectService;
   @Autowired TaskService taskService;
+  @Autowired ProjectRepository projectRepository;
+  @Autowired ProjectUserRepository projectUserRepository;
   @Autowired UserRepository userRepository;
   @Autowired PasswordEncoder passwordEncoder;
   @Autowired SchemaService schemaService;
@@ -111,6 +118,19 @@ abstract class AbstractTenantIntegrationTest {
           user.setEnabled(true);
           return userRepository.save(user);
         });
+  }
+
+  User createMember(String email) {
+    return saveUser(TENANT_A, email, TENANT_A, Role.ROLE_USER);
+  }
+
+  void addToProject(String tenant, int projectId, User user, ProjectRole role) {
+    runInTenant(
+        tenant,
+        () ->
+            projectUserRepository.save(
+                new ProjectUser(
+                    projectRepository.findById(projectId).orElseThrow(), user, Set.of(role))));
   }
 
   int createProject(String tenant, String name) {

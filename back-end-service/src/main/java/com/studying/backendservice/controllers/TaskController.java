@@ -38,7 +38,9 @@ public class TaskController {
 
   @PostMapping
   public ResponseEntity<TaskDTO> createTask(@RequestBody TaskDTO dto) {
-
+    int initiatorId =
+        dto.getInitiatorId() == null ? userService.getCurrentUser().getId() : dto.getInitiatorId();
+    dto.setInitiatorId(initiatorId);
     TaskDTO createdTask = taskService.createTask(dto);
     // Resolved here: the mail is sent on another thread, where no tenant is set.
     String recipient = userService.getUserById(createdTask.getInitiatorId()).getEmail();
